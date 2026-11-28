@@ -362,7 +362,7 @@ def mood_face(level):
 
 
 def mood_chart(posts, counts):
-    """首页顶部：横轴时间、纵轴心情的心电图，右侧五档计数。"""
+    """首页顶部：横轴时间、纵轴心情的心电图，右侧五档计数与虚线对齐。"""
     if not posts:
         return ""
 
@@ -376,6 +376,7 @@ def mood_chart(posts, counts):
         points.append((x, y, color))
 
     out = ['<div class="mood-flex">', '<div class="mood-plot">',
+           '<div class="mood-chart-area">',
            '<svg class="mood-chart" viewBox="0 0 1000 80" '
            'preserveAspectRatio="none" role="img" aria-label="心情曲线">']
 
@@ -417,14 +418,15 @@ def mood_chart(posts, counts):
                       html.escape(p["title"], quote=True),
                       html.escape(p["title"], quote=True)))
 
-    out.append("</div>")
+    out.append("</div>")  # chart-area
 
     stats = ['<div class="mood-stats">']
-    for level, label in enumerate(MOOD_LABELS):
+    for level in range(len(MOOD_LABELS) - 1, -1, -1):
+        top = (mid - MOOD_VALUES[level] / 100.0 * amp) / height * 100.0
         stats.append('<button type="button" class="mood-stat" data-mood="%d" '
-                     'aria-pressed="false">%s%s<b>%d</b></button>'
-                     % (level, mood_face(level), label, counts[level]))
-    stats.append("</div></div>")
+                     'style="top:%.2f%%" aria-pressed="false">%s%s<b>%d</b></button>'
+                     % (level, top, mood_face(level), MOOD_LABELS[level], counts[level]))
+    stats.append("</div></div></div>")  # mood-stats, mood-plot, mood-flex
     out.append("".join(stats))
     return "".join(out)
 

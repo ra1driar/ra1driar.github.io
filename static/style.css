@@ -110,16 +110,13 @@ a:hover { text-decoration: underline; }
   gap: 3px;
 }
 
-.mood-flex {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-}
+.mood-flex { display: block; }
 
-.mood-plot {
+.mood-plot { position: relative; }
+
+.mood-chart-area {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  margin-right: 118px;
 }
 
 .mood-chart {
@@ -129,10 +126,11 @@ a:hover { text-decoration: underline; }
 }
 
 .mood-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 106px;
   font-size: 11px;
   color: var(--muted);
 }
@@ -187,13 +185,18 @@ a:hover { text-decoration: underline; }
 }
 
 .mood-stat {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  justify-content: space-between;
   display: flex;
   align-items: center;
   gap: 0.25rem;
   white-space: nowrap;
   border: none;
   background: none;
-  padding: 0.15rem 0.45rem;
+  padding: 0.15rem 0.4rem;
   border-radius: 999px;
   font: inherit;
   color: inherit;
@@ -481,7 +484,15 @@ li { margin: 0.25rem 0; }
   body { font-size: 16px; }
   h1 { font-size: 1.5rem; }
   .plaintext { padding: 1.4rem 1.25rem; border-radius: 10px; font-size: 1rem; }
-  .mood-flex { flex-direction: column; align-items: stretch; gap: 0.6rem; }
-  .mood-stats { flex-direction: row; flex-wrap: wrap; gap: 0.4rem 0.8rem; }
+  .mood-chart-area { margin-right: 0; }
   .mood-chart { height: 68px; }
+  .mood-stats {
+    position: static;
+    width: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    margin-top: 0.5rem;
+  }
+  .mood-stat { position: static; transform: none; width: auto; }
 }
