@@ -46,7 +46,13 @@
 .c-topic { color: var(--c-topic); }
 
 @media (prefers-color-scheme: dark) {
-  .badge-draft {
+  .badge-pin {
+  color: #b03a2e;
+  background: #fdecea;
+  border: 1px solid #f2c4bd;
+}
+
+.badge-draft {
     color: #e0c48a;
     background: rgba(224, 196, 138, 0.1);
     border-color: rgba(224, 196, 138, 0.35);
@@ -277,6 +283,12 @@ li { margin: 0.25rem 0; }
   border-radius: 3px;
   margin-left: 0.4rem;
   letter-spacing: 0.02em;
+}
+
+.badge-pin {
+  color: #b03a2e;
+  background: #fdecea;
+  border: 1px solid #f2c4bd;
 }
 
 .badge-draft {
