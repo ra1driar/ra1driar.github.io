@@ -386,25 +386,22 @@ def mood_chart(posts, counts):
                    'stroke-dasharray="4 5" vector-effect="non-scaling-stroke" '
                    'style="stroke: var(--line)" opacity="0.85"/>' % (y, y))
 
-    if n == 1:
-        x, y, color = points[0]
-        out.append('<line x1="0" y1="%.1f" x2="1000" y2="%.1f" stroke-width="2" '
-                   'vector-effect="non-scaling-stroke" style="stroke: var(--c-%s)"/>'
-                   % (y, y, color))
-    else:
-        for i in range(n - 1):
-            x1, y1, c1 = points[i]
-            x2, y2, _ = points[i + 1]
-            out.append('<polygon points="%.1f,40 %.1f,%.1f %.1f,%.1f %.1f,40" '
-                       'style="fill: var(--c-%s); opacity: 0.16"/>'
-                       % (x1, x1, y1, x2, y2, x2, c1))
-        for i in range(n - 1):
-            x1, y1, c1 = points[i]
-            x2, y2, _ = points[i + 1]
-            out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
-                       'stroke-width="1.8" vector-effect="non-scaling-stroke" '
-                       'stroke-linecap="round" style="stroke: var(--c-%s)"/>'
-                       % (x1, y1, x2, y2, c1))
+    base = 40.0
+    for i in range(n):
+        x, y, color = points[i]
+        left = 0.0 if i == 0 else (points[i - 1][0] + x) / 2.0
+        right = width if i == n - 1 else (x + points[i + 1][0]) / 2.0
+        y_left = y if i == 0 else (points[i - 1][1] + y) / 2.0
+        y_right = y if i == n - 1 else (y + points[i + 1][1]) / 2.0
+
+        out.append('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f" '
+                   'style="fill: var(--c-%s); opacity: 0.16"/>'
+                   % (left, base, left, y_left, x, y, right, y_right, right, base, color))
+        out.append('<polyline points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="none" '
+                   'stroke-width="1.8" vector-effect="non-scaling-stroke" '
+                   'stroke-linecap="round" stroke-linejoin="round" '
+                   'style="stroke: var(--c-%s)"/>'
+                   % (left, y_left, x, y, right, y_right, color))
 
     out.append("</svg>")
 
