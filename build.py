@@ -361,10 +361,11 @@ def mood_face(level):
             % MOOD_FACES[level])
 
 
-def mood_chart(posts):
-    """首页顶部的心电图：横轴时间，纵轴心情指数，颜色按专栏。"""
+def mood_chart(posts, counts):
+    """首页顶部：横轴时间、纵轴心情的心电图，旁边是五档计数。"""
     if not posts:
         return ""
+
     width, mid, amp = 1000.0, 22.0, 19.0
     n = len(posts)
     points = []
@@ -374,10 +375,16 @@ def mood_chart(posts):
         color = COLOR_VAR.get(p["column"]["key"], "essay") if p["column"] else "essay"
         points.append((x, y, color))
 
-    out = ['<svg class="mood-chart" viewBox="0 0 1000 44" '
-           'preserveAspectRatio="none" role="img" aria-label="心情曲线">',
-           '<line x1="0" y1="22" x2="1000" y2="22" stroke-width="1" '
-           'vector-effect="non-scaling-stroke" style="stroke: var(--line)"/>']
+    out = ['<div class="mood-flex">',
+           '<svg class="mood-chart" viewBox="0 0 1000 44" '
+           'preserveAspectRatio="none" role="img" aria-label="心情曲线">']
+
+    # 五条水平虚线，对应五档心情
+    for value in MOOD_VALUES:
+        y = mid - value / 100.0 * amp
+        out.append('<line x1="0" y1="%.1f" x2="1000" y2="%.1f" stroke-width="1" '
+                   'stroke-dasharray="4 5" vector-effect="non-scaling-stroke" '
+                   'style="stroke: var(--line)" opacity="0.85"/>' % (y, y))
 
     if n == 1:
         x, y, color = points[0]
@@ -400,6 +407,13 @@ def mood_chart(posts):
                        % (x1, y1, x2, y2, c1))
 
     out.append("</svg>")
+
+    stats = ['<div class="mood-stats">']
+    for level, label in enumerate(MOOD_LABELS):
+        stats.append('<span class="mood-stat">%s%s<b>%d</b></span>'
+                     % (mood_face(level), label, counts[level]))
+    stats.append("</div></div>")
+    out.append("".join(stats))
     return "".join(out)
 
 
@@ -597,8 +611,11 @@ def build():
                       % render_markdown(about_path.read_text(encoding="utf-8")))
 
     home_posts = [p for p in posts if p["pinned"]] + [p for p in posts if not p["pinned"]]
+    counts = [0] * len(MOOD_LABELS)
+    for p in home_posts:
+        counts[p["mood"]] += 1
     chart_posts = list(reversed(home_posts))[-20:]
-    accent = mood_chart(chart_posts)
+    accent = mood_chart(chart_posts, counts)
 
     index_body = '%s\n%s' % (about_html, post_list_html(home_posts, show_column=True))
     (OUT / "index.html").write_text(
