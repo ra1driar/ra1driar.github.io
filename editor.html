@@ -227,15 +227,10 @@ async function api(path, data) {
   return res.text();
 }
 
-function slugify(text) {
-  return (text || "").toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 function autoSlug() {
   if (currentFile) return;
-  $("slug").value = slugify($("title").value) || ("post-" + now);
+  $("slug").value = "post-" + now;
 }
 
 async function loadList() {

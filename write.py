@@ -24,10 +24,6 @@ EDITOR = ROOT / "editor.html"
 HOST = "127.0.0.1"
 
 
-def slugify(text):
-    slug = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
-    return slug
-
 
 def read_post(path):
     meta, body = build.parse_front_matter(path.read_text(encoding="utf-8"))
@@ -57,7 +53,7 @@ def list_posts():
 def write_post(data):
     title = (data.get("title") or "").strip()
     day = (data.get("date") or "").strip() or date.today().isoformat()
-    slug = (data.get("slug") or "").strip() or slugify(title) or "post"
+    slug = (data.get("slug") or "").strip() or ("post-" + datetime.now().strftime("%H%M"))
     body = (data.get("body") or "").replace("\r\n", "\n").strip("\n")
 
     if not title:
@@ -87,11 +83,19 @@ def write_post(data):
     lines.append("---")
     lines.append("")
 
+    old = (data.get("file") or "").strip()
     stem = "%s-%s" % (day, slug)
+
+    if not (old and old == stem):
+        base = stem
+        n = 2
+        while (POSTS / (stem + ".md")).exists():
+            stem = "%s-%d" % (base, n)
+            n += 1
+
     path = POSTS / (stem + ".md")
     path.write_text("\n".join(lines) + "\n" + body + "\n", encoding="utf-8")
 
-    old = (data.get("file") or "").strip()
     if old and old != stem:
         old_path = POSTS / (old + ".md")
         if old_path.exists():
