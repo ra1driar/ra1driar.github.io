@@ -140,6 +140,7 @@
   button.danger:hover { border-color: #d33; color: #d33; }
   .actions { display: flex; align-items: center; gap: 0.6rem; margin: 0.75rem 0; flex-wrap: wrap; }
   #status { font-size: 12px; color: var(--muted); white-space: pre-wrap; }
+  .pending { font-size: 12px; color: #e67e22; }
   #status.ok { color: #1a9c4b; }
   #status.err { color: #d33; }
   .preview-title { font-size: 12px; color: var(--muted); margin: 1rem 0 0.35rem; }
@@ -209,6 +210,7 @@
       <button id="save">保存并构建</button>
       <button id="publish" class="primary">发布到线上</button>
       <button id="delete" class="danger">删除</button>
+      <span id="pending" class="pending"></span>
       <span id="status"></span>
     </div>
 
@@ -220,6 +222,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let currentFile = "";
+let dirty = false;
 let now = "0000";
 let today = "";
 let nowTime = "00:00";
@@ -286,6 +289,7 @@ async function loadList() {
 }
 
 async function openPost(file) {
+  if (!confirmDiscard()) return;
   const p = await api("/api/post?file=" + encodeURIComponent(file));
   if (p.error) { status(p.error, "err"); return; }
   currentFile = file;
@@ -309,6 +313,7 @@ async function openPost(file) {
 }
 
 function newPost() {
+  if (!confirmDiscard()) return;
   currentFile = "";
   $("title").value = "";
   $("date").value = today || new Date().toISOString().slice(0, 10);
@@ -327,6 +332,16 @@ function newPost() {
   status("新文章");
   loadList();
   doPreview();
+}
+
+function confirmDiscard() {
+  return !dirty || confirm("当前文章有未保存的修改，继续会丢失。确定吗？");
+}
+
+async function refreshPending() {
+  const res = await api("/api/pending");
+  const el = $("pending");
+  el.textContent = res.count ? res.count + " 篇待发布" : "";
 }
 
 function collect() {
@@ -352,8 +367,10 @@ async function save() {
   const res = await api("/api/save", collect());
   if (res.error) { status(res.error, "err"); return null; }
   currentFile = res.file;
+  dirty = false;
   status(res.ok ? "已保存并构建" : ("构建失败：\n" + res.log), res.ok ? "ok" : "err");
   loadList();
+  refreshPending();
   return res;
 }
 
@@ -362,9 +379,11 @@ async function publish() {
   const res = await api("/api/publish", collect());
   if (res.error) { status(res.error, "err"); return; }
   currentFile = res.file;
+  dirty = false;
   status(res.ok ? "已发布，等一两分钟生效\n" + res.log : ("发布失败：\n" + res.log),
          res.ok ? "ok" : "err");
   loadList();
+  refreshPending();
 }
 
 async function remove() {
@@ -372,7 +391,7 @@ async function remove() {
   if (!confirm("确定删除《" + $("title").value + "》？")) return;
   const res = await api("/api/delete", { file: currentFile });
   status(res.ok ? "已删除" : ("删除失败：\n" + res.log), res.ok ? "ok" : "err");
-  if (res.ok) newPost();
+  if (res.ok) { refreshPending(); newPost(); }
 }
 
 async function doPreview() {
@@ -405,6 +424,11 @@ async function boot() {
   $("save").onclick = save;
   $("publish").onclick = publish;
   $("delete").onclick = remove;
+  ["title", "date", "time", "column", "summary", "video", "body",
+   "pinned", "draft", "aigc", "mood"].forEach((id) => {
+    $(id).addEventListener("input", () => { dirty = true; });
+    $(id).addEventListener("change", () => { dirty = true; });
+  });
   $("new").onclick = newPost;
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
@@ -414,6 +438,7 @@ async function boot() {
   });
   await loadList();
   newPost();
+  refreshPending();
 }
 
 boot();

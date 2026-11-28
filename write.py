@@ -185,6 +185,11 @@ class Handler(BaseHTTPRequestHandler):
                 "now_time": datetime.now().strftime("%H:%M"),
                 "columns": [{"key": c["key"], "name": c["name"]} for c in build.COLUMNS],
             })
+        elif path == "/api/pending":
+            out = subprocess.run(["git", "status", "--porcelain", "--", "posts"],
+                                 cwd=str(ROOT), capture_output=True, text=True).stdout
+            files = [line[3:].strip() for line in out.splitlines() if line.strip()]
+            self._json({"count": len(files), "files": files})
         elif path == "/api/posts":
             self._json(list_posts())
         elif path == "/api/post":
