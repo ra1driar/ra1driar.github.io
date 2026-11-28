@@ -37,6 +37,7 @@ def read_post(path):
         "column": meta.get("column", ""),
         "summary": meta.get("summary", ""),
         "video": meta.get("video", ""),
+        "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
         "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
         "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
         "body": body.lstrip("\n"),
@@ -76,6 +77,8 @@ def write_post(data):
         lines.append("summary: %s" % data["summary"].strip())
     if (data.get("video") or "").strip():
         lines.append("video: %s" % data["video"].strip())
+    if data.get("pinned"):
+        lines.append("pinned: true")
     if data.get("draft"):
         lines.append("draft: true")
     if data.get("aigc"):

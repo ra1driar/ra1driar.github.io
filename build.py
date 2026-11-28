@@ -348,6 +348,8 @@ def post_list_html(posts, prefix="", show_column=False):
         stamp = p["date_str"] + " " + weekday + (" " + p["time"] if p["time"] else "")
         dt = p["date_str"] + ("T" + p["time"] if p["time"] else "")
         meta = '<time datetime="%s">%s</time>' % (dt, stamp)
+        if p["pinned"]:
+            meta += '<span class="badge badge-pin">置顶</span>'
         if p["draft"]:
             meta += '<span class="badge badge-draft">草稿</span>'
         if p["aigc"]:
@@ -400,6 +402,7 @@ def load_posts():
             "video": meta.get("video", ""),
             "poster": meta.get("poster", ""),
             "column": column,
+            "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
             "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
             "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
         })
@@ -480,11 +483,12 @@ def build():
         about_html = ('<section class="about">\n%s\n</section>'
                       % render_markdown(about_path.read_text(encoding="utf-8")))
 
-    recent = list(reversed(posts))[-12:]
+    home_posts = [p for p in posts if p["pinned"]] + [p for p in posts if not p["pinned"]]
+    recent = list(reversed(home_posts))[-12:]
     accent_keys = [COLOR_VAR.get(p["column"]["key"], "") if p["column"] else ""
                    for p in recent]
 
-    index_body = '%s\n%s' % (about_html, post_list_html(posts, show_column=True))
+    index_body = '%s\n%s' % (about_html, post_list_html(home_posts, show_column=True))
     (OUT / "index.html").write_text(
         page(index_body, SITE_TITLE, SITE_DESC, "", accent=accent_keys), encoding="utf-8")
 

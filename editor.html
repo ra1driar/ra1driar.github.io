@@ -181,6 +181,7 @@
       <label class="grow">视频
         <input id="video" placeholder="videos/demo.mp4，可留空">
       </label>
+      <label class="check"><input type="checkbox" id="pinned"> 置顶</label>
       <label class="check"><input type="checkbox" id="draft"> 草稿</label>
       <label class="check"><input type="checkbox" id="aigc"> AIGC</label>
     </div>
@@ -270,6 +271,7 @@ async function openPost(file) {
   $("slug").value = p.slug;
   $("summary").value = p.summary;
   $("video").value = p.video;
+  $("pinned").checked = !!p.pinned;
   $("draft").checked = !!p.draft;
   $("aigc").checked = !!p.aigc;
   $("body").value = p.body;
@@ -288,6 +290,7 @@ function newPost() {
   $("column").value = "";
   $("summary").value = "";
   $("video").value = "";
+  $("pinned").checked = false;
   $("draft").checked = false;
   $("aigc").checked = false;
   $("body").value = "";
@@ -309,6 +312,7 @@ function collect() {
     slug: $("slug").value,
     summary: $("summary").value,
     video: $("video").value,
+    pinned: $("pinned").checked,
     draft: $("draft").checked,
     aigc: $("aigc").checked,
     body: $("body").value,
