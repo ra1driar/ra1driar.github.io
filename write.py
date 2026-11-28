@@ -34,7 +34,7 @@ def read_post(path):
         "date": meta.get("date") or (m.group(1) if m else ""),
         "time": meta.get("time", ""),
         "title": meta.get("title", path.stem),
-        "column": meta.get("column", ""),
+        "column": meta.get("column") or (build.COLUMNS[0]["name"] if build.COLUMNS else "随笔"),
         "summary": meta.get("summary", ""),
         "video": meta.get("video", ""),
         "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
@@ -71,8 +71,9 @@ def write_post(data):
         raise ValueError("时间格式应为 HH:MM")
 
     lines = ["---", "title: %s" % title, "date: %s" % day, "time: %s" % hhmm]
-    if (data.get("column") or "").strip():
-        lines.append("column: %s" % data["column"].strip())
+    column = (data.get("column") or "").strip() or (
+        build.COLUMNS[0]["name"] if build.COLUMNS else "随笔")
+    lines.append("column: %s" % column)
     if (data.get("summary") or "").strip():
         lines.append("summary: %s" % data["summary"].strip())
     if (data.get("video") or "").strip():

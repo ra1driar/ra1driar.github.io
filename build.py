@@ -65,6 +65,13 @@ def load_columns():
 COLUMNS = load_columns()
 
 
+def default_column():
+    for c in COLUMNS:
+        if c["key"] == "essay":
+            return c
+    return COLUMNS[0] if COLUMNS else None
+
+
 def find_column(value):
     """front matter 里写中文名或 key 都能匹配。"""
     wanted = (value or "").strip().lower()
@@ -386,7 +393,7 @@ def load_posts():
             raise SystemExit("文章日期格式不对（应为 YYYY-MM-DD）：%s" % path)
 
         rendered = render_text(body)
-        column = find_column(meta.get("column", ""))
+        column = find_column(meta.get("column", "")) or default_column()
         if meta.get("column") and not column:
             print("警告：%s 的 column「%s」不在 columns.ini 里，按未分类处理"
                   % (path.name, meta.get("column")))
@@ -525,7 +532,8 @@ def build():
 
     print("构建完成：%d 篇文章 -> %s" % (len(posts), OUT))
     for p in posts:
-        print("  posts/%s.html  %s  %s" % (p["slug"], p["date_str"], p["title"]))
+        folder = p["column"]["key"] if p["column"] else "posts"
+        print("  %s/%s.html  %s  %s" % (folder, p["slug"], p["date_str"], p["title"]))
 
 
 if __name__ == "__main__":

@@ -220,6 +220,7 @@ let currentFile = "";
 let now = "0000";
 let today = "";
 let nowTime = "00:00";
+let defaultColumn = "随笔";
 let timer = null;
 
 function status(text, kind) {
@@ -257,7 +258,7 @@ async function loadList() {
     main.className = "item-main";
     const d = document.createElement("span");
     d.className = "d";
-    d.textContent = p.date + " · " + (p.column || "未分类");
+    d.textContent = p.date + " · " + (p.column || "随笔");
     const tags = [["pinned", "置顶", "tag-pin"], ["draft", "草稿", "tag-draft"],
                   ["aigc", "AIGC", "tag-aigc"]];
     tags.forEach(([key, label, cls]) => {
@@ -308,7 +309,7 @@ function newPost() {
   $("title").value = "";
   $("date").value = today || new Date().toISOString().slice(0, 10);
   $("time").value = nowTime;
-  $("column").value = "";
+  $("column").value = defaultColumn;
   $("summary").value = "";
   $("video").value = "";
   $("pinned").checked = false;
@@ -384,7 +385,8 @@ async function boot() {
   today = meta.today;
   nowTime = meta.now_time;
   const sel = $("column");
-  sel.innerHTML = '<option value="">（不归类）</option>';
+  sel.innerHTML = "";
+  defaultColumn = meta.columns.length ? meta.columns[0].name : "随笔";
   meta.columns.forEach((c) => {
     const o = document.createElement("option");
     o.value = c.name;
