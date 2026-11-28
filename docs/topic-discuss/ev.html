@@ -30,6 +30,41 @@
 </footer>
 <script>
 (function () {
+  var plot = document.querySelector(".mood-plot");
+  var dots = document.querySelectorAll(".mood-dot");
+  if (plot && dots.length) {
+    var tip = document.createElement("div");
+    tip.className = "mood-tip";
+    tip.hidden = true;
+    plot.appendChild(tip);
+    var canHover = window.matchMedia("(hover: hover)").matches;
+
+    function show(dot) {
+      tip.innerHTML = "";
+      var link = document.createElement("a");
+      link.href = dot.getAttribute("data-href");
+      link.textContent = dot.getAttribute("data-title");
+      tip.appendChild(link);
+      tip.hidden = false;
+      tip.style.left = dot.offsetLeft + "px";
+      tip.style.top = (dot.offsetTop - 10) + "px";
+    }
+
+    function hide() { tip.hidden = true; }
+
+    dots.forEach(function (dot) {
+      dot.addEventListener("pointerenter", function () { show(dot); });
+      dot.addEventListener("focus", function () { show(dot); });
+      dot.addEventListener("pointerleave", hide);
+      dot.addEventListener("blur", hide);
+      dot.addEventListener("click", function () {
+        if (canHover) window.location.href = dot.getAttribute("data-href");
+        else show(dot);
+      });
+    });
+    window.addEventListener("scroll", hide, { passive: true });
+  }
+
   var stats = document.querySelectorAll(".mood-stat");
   if (!stats.length) return;
   var items = document.querySelectorAll(".post-list li[data-mood]");
@@ -40,9 +75,9 @@
     active = level;
     var visible = 0;
     items.forEach(function (li) {
-      var show = level === null || li.getAttribute("data-mood") === level;
-      li.style.display = show ? "" : "none";
-      if (show) visible++;
+      var showIt = level === null || li.getAttribute("data-mood") === level;
+      li.style.display = showIt ? "" : "none";
+      if (showIt) visible++;
     });
     stats.forEach(function (b) {
       var on = b.getAttribute("data-mood") === level;

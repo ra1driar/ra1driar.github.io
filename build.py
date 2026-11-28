@@ -362,11 +362,11 @@ def mood_face(level):
 
 
 def mood_chart(posts, counts):
-    """首页顶部：横轴时间、纵轴心情的心电图，旁边是五档计数。"""
+    """首页顶部：横轴时间、纵轴心情的心电图，右侧五档计数。"""
     if not posts:
         return ""
 
-    width, mid, amp = 1000.0, 40.0, 34.0
+    width, mid, amp, height = 1000.0, 40.0, 34.0, 80.0
     n = len(posts)
     points = []
     for i, p in enumerate(posts):
@@ -375,11 +375,10 @@ def mood_chart(posts, counts):
         color = COLOR_VAR.get(p["column"]["key"], "essay") if p["column"] else "essay"
         points.append((x, y, color))
 
-    out = ['<div class="mood-flex">',
+    out = ['<div class="mood-flex">', '<div class="mood-plot">',
            '<svg class="mood-chart" viewBox="0 0 1000 80" '
            'preserveAspectRatio="none" role="img" aria-label="心情曲线">']
 
-    # 五条水平虚线，对应五档心情
     for value in MOOD_VALUES:
         y = mid - value / 100.0 * amp
         out.append('<line x1="0" y1="%.1f" x2="1000" y2="%.1f" stroke-width="1" '
@@ -407,6 +406,20 @@ def mood_chart(posts, counts):
                        % (x1, y1, x2, y2, c1))
 
     out.append("</svg>")
+
+    for i, p in enumerate(posts):
+        x_pct = 50.0 if n == 1 else 100.0 * i / (n - 1)
+        y_pct = points[i][1] / height * 100.0
+        folder = p["column"]["key"] if p["column"] else "posts"
+        href = "%s/%s.html" % (folder, p["slug"])
+        out.append('<button type="button" class="mood-dot" '
+                   'style="left:%.2f%%;top:%.2f%%;--dot:var(--c-%s)" '
+                   'data-title="%s" data-href="%s" aria-label="%s"></button>'
+                   % (x_pct, y_pct, points[i][2],
+                      html.escape(p["title"], quote=True), href,
+                      html.escape(p["title"], quote=True)))
+
+    out.append("</div>")
 
     stats = ['<div class="mood-stats">']
     for level, label in enumerate(MOOD_LABELS):
