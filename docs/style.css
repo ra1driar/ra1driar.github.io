@@ -122,7 +122,7 @@ a:hover { text-decoration: underline; }
 .mood-chart {
   display: block;
   width: 100%;
-  height: 86px;
+  height: 112px;
 }
 
 .mood-stats {
@@ -485,7 +485,7 @@ li { margin: 0.25rem 0; }
   h1 { font-size: 1.5rem; }
   .plaintext { padding: 1.4rem 1.25rem; border-radius: 10px; font-size: 1rem; }
   .mood-chart-area { margin-right: 0; }
-  .mood-chart { height: 68px; }
+  .mood-chart { height: 84px; }
   .mood-stats {
     position: static;
     width: auto;
