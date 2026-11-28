@@ -48,7 +48,8 @@ def read_post(path):
 
 def list_posts():
     items = [read_post(p) for p in POSTS.glob("*.md")]
-    items.sort(key=lambda x: (x["date"], x["slug"]), reverse=True)
+    items.sort(key=lambda x: (x["date"], x["time"].rjust(5, "0"), x["title"]),
+               reverse=True)
     return items
 
 
