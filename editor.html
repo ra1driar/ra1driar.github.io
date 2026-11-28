@@ -59,6 +59,18 @@
   }
   aside li .item-main { min-width: 0; }
   aside li .t { display: block; color: var(--fg); }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 3px;
+    margin-left: 4px;
+    color: #fff;
+  }
+  .tag-draft { background: #e74c3c; }
+  .tag-aigc { background: #8e6bc9; }
+  .tag-pin { background: #e67e22; }
   aside li.active .t { color: var(--blue); }
   aside li .hint {
     font-size: 11px;
@@ -245,8 +257,17 @@ async function loadList() {
     main.className = "item-main";
     const d = document.createElement("span");
     d.className = "d";
-    d.textContent = p.date + " · " + (p.column || "未分类") +
-      (p.draft ? " · 草稿" : "") + (p.aigc ? " · AIGC" : "");
+    d.textContent = p.date + " · " + (p.column || "未分类");
+    const tags = [["pinned", "置顶", "tag-pin"], ["draft", "草稿", "tag-draft"],
+                  ["aigc", "AIGC", "tag-aigc"]];
+    tags.forEach(([key, label, cls]) => {
+      if (p[key]) {
+        const tag = document.createElement("span");
+        tag.className = "tag " + cls;
+        tag.textContent = label;
+        d.append(tag);
+      }
+    });
     const title = document.createElement("span");
     title.className = "t";
     title.textContent = p.title;
