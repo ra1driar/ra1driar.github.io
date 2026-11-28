@@ -188,6 +188,22 @@ p { margin: 0 0 1.1rem; }
 
 .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
 .meta a { color: var(--theme); }
+
+.mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--theme, var(--muted));
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.mood-face {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke-width: 1.8;
+}
 .meta a:hover { color: var(--pink); }
 
 pre {

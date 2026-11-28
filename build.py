@@ -304,6 +304,53 @@ def accent_html(keys):
         '<i style="background: var(--c-%s)"></i>' % k for k in keys)
 
 
+MOOD_LABELS = ["很不开心", "不开心", "一般", "开心", "很开心"]
+
+MOOD_FACES = [
+    # 很不开心
+    '<circle cx="12" cy="12" r="9"/><path d="M8 9.8l2 1.5"/><path d="M16 9.8l-2 1.5"/>'
+    '<path d="M7.6 16.4c1.6-2.4 7.2-2.4 8.8 0"/>',
+    # 不开心
+    '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/>'
+    '<circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/>'
+    '<path d="M8.6 15.6c1.2-1.4 5.6-1.4 6.8 0"/>',
+    # 一般
+    '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/>'
+    '<circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/>'
+    '<path d="M8.8 14.8h6.4"/>',
+    # 开心
+    '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/>'
+    '<circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/>'
+    '<path d="M8 13.6c1.3 2.1 6.7 2.1 8 0"/>',
+    # 很开心
+    '<circle cx="12" cy="12" r="9"/><path d="M7.7 10.4q1.7-1.7 3.4 0"/>'
+    '<path d="M12.9 10.4q1.7-1.7 3.4 0"/>'
+    '<path d="M7.6 12.9c1.6 3.2 7.2 3.2 8.8 0"/>'
+    '<circle cx="6.9" cy="13.3" r="1.3" fill="currentColor" opacity="0.22" stroke="none"/>'
+    '<circle cx="17.1" cy="13.3" r="1.3" fill="currentColor" opacity="0.22" stroke="none"/>',
+]
+
+
+def mood_level(mood):
+    if mood < -60:
+        return 0
+    if mood < -20:
+        return 1
+    if mood < 20:
+        return 2
+    if mood < 60:
+        return 3
+    return 4
+
+
+def mood_face(mood):
+    level = mood_level(mood)
+    return ('<svg class="mood-face" viewBox="0 0 24 24" width="20" height="20" '
+            'fill="none" stroke="currentColor" stroke-width="1.6" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
+            % MOOD_FACES[level])
+
+
 def mood_chart(posts):
     """首页顶部的心电图：横轴时间，纵轴心情指数，颜色按专栏。"""
     if not posts:
@@ -492,6 +539,9 @@ def build():
             " " + p["time"] if p["time"] else "")
         dt = p["date_str"] + ("T" + p["time"] if p["time"] else "")
         meta = '<time datetime="%s">%s</time>' % (dt, stamp)
+        value = ("%+d" % p["mood"]) if p["mood"] else "0"
+        meta += (' <span class="mood" title="%s">%s%s</span>'
+                 % (MOOD_LABELS[mood_level(p["mood"])], mood_face(p["mood"]), value))
         if p["draft"]:
             meta += '<span class="badge badge-draft">草稿</span>'
         if p["aigc"]:
