@@ -171,9 +171,7 @@
       <label>专栏
         <select id="column"></select>
       </label>
-      <label>网址
-        <input id="slug" placeholder="hello" size="12">
-      </label>
+      <input id="slug" type="hidden">
     </div>
 
     <div class="row">
@@ -206,7 +204,6 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let currentFile = "";
-let slugTouched = false;
 let now = "0000";
 let today = "";
 let nowTime = "00:00";
@@ -237,7 +234,7 @@ function slugify(text) {
 }
 
 function autoSlug() {
-  if (slugTouched) return;
+  if (currentFile) return;
   $("slug").value = slugify($("title").value) || ("post-" + now);
 }
 
@@ -271,7 +268,6 @@ async function openPost(file) {
   const p = await api("/api/post?file=" + encodeURIComponent(file));
   if (p.error) { status(p.error, "err"); return; }
   currentFile = file;
-  slugTouched = true;
   $("title").value = p.title;
   $("date").value = p.date;
   $("time").value = p.time || "";
@@ -291,7 +287,6 @@ async function openPost(file) {
 
 function newPost() {
   currentFile = "";
-  slugTouched = false;
   $("title").value = "";
   $("date").value = today || new Date().toISOString().slice(0, 10);
   $("time").value = nowTime;
@@ -378,7 +373,6 @@ async function boot() {
   });
   $("date").value = meta.today;
   $("title").oninput = autoSlug;
-  $("slug").oninput = () => { slugTouched = true; };
   $("body").oninput = schedulePreview;
   $("save").onclick = save;
   $("publish").onclick = publish;
