@@ -35,6 +35,7 @@ def read_post(path):
         "time": meta.get("time", ""),
         "title": meta.get("title", path.stem),
         "column": meta.get("column") or (build.COLUMNS[0]["name"] if build.COLUMNS else "随笔"),
+        "mood": int(meta.get("mood") or 0),
         "summary": meta.get("summary", ""),
         "video": meta.get("video", ""),
         "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
@@ -70,10 +71,14 @@ def write_post(data):
     if not re.match(r"^[0-2]\d:[0-5]\d$", hhmm):
         raise ValueError("时间格式应为 HH:MM")
 
+    mood = max(-100, min(100, int(data.get("mood") or 0)))
+
     lines = ["---", "title: %s" % title, "date: %s" % day, "time: %s" % hhmm]
     column = (data.get("column") or "").strip() or (
         build.COLUMNS[0]["name"] if build.COLUMNS else "随笔")
     lines.append("column: %s" % column)
+    if mood:
+        lines.append("mood: %d" % mood)
     if (data.get("summary") or "").strip():
         lines.append("summary: %s" % data["summary"].strip())
     if (data.get("video") or "").strip():

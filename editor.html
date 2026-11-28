@@ -183,6 +183,9 @@
       <label>专栏
         <select id="column"></select>
       </label>
+      <label>心情
+        <input id="mood" type="number" min="-100" max="100" step="10" value="0" style="width:76px">
+      </label>
       <input id="slug" type="hidden">
     </div>
 
@@ -290,6 +293,7 @@ async function openPost(file) {
   $("date").value = p.date;
   $("time").value = p.time || "";
   $("column").value = p.column;
+  $("mood").value = p.mood || 0;
   $("slug").value = p.slug;
   $("summary").value = p.summary;
   $("video").value = p.video;
@@ -310,6 +314,7 @@ function newPost() {
   $("date").value = today || new Date().toISOString().slice(0, 10);
   $("time").value = nowTime;
   $("column").value = defaultColumn;
+  $("mood").value = 0;
   $("summary").value = "";
   $("video").value = "";
   $("pinned").checked = false;
@@ -334,6 +339,7 @@ function collect() {
     slug: $("slug").value,
     summary: $("summary").value,
     video: $("video").value,
+    mood: parseInt($("mood").value, 10) || 0,
     pinned: $("pinned").checked,
     draft: $("draft").checked,
     aigc: $("aigc").checked,

@@ -92,23 +92,28 @@ a:hover { text-decoration: underline; }
 }
 
 .site-header {
-  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  padding: 2.5rem 0 1.25rem;
-  margin-bottom: 2.5rem;
+  padding: 2.5rem 0 1rem;
+}
+
+.top-band {
+  max-width: 42rem;
+  margin: 0 auto 2.5rem;
 }
 
 .site-accent {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   display: flex;
   gap: 3px;
+}
+
+.mood-chart {
+  display: block;
+  width: 100%;
+  height: 44px;
 }
 
 .site-accent i {

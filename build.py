@@ -300,7 +300,50 @@ def accent_html(keys):
     keys = [k for k in keys if k]
     if not keys:
         keys = ["essay", "topic", "reading"]
-    return "".join('<i style="background: var(--c-%s)"></i>' % k for k in keys)
+    return '<span class="site-accent">%s</span>' % "".join(
+        '<i style="background: var(--c-%s)"></i>' % k for k in keys)
+
+
+def mood_chart(posts):
+    """首页顶部的心电图：横轴时间，纵轴心情指数，颜色按专栏。"""
+    if not posts:
+        return ""
+    width, mid, amp = 1000.0, 22.0, 19.0
+    n = len(posts)
+    points = []
+    for i, p in enumerate(posts):
+        x = width / 2 if n == 1 else width * i / (n - 1)
+        y = mid - p["mood"] / 100.0 * amp
+        color = COLOR_VAR.get(p["column"]["key"], "essay") if p["column"] else "essay"
+        points.append((x, y, color))
+
+    out = ['<svg class="mood-chart" viewBox="0 0 1000 44" '
+           'preserveAspectRatio="none" role="img" aria-label="心情曲线">',
+           '<line x1="0" y1="22" x2="1000" y2="22" stroke-width="1" '
+           'vector-effect="non-scaling-stroke" style="stroke: var(--line)"/>']
+
+    if n == 1:
+        x, y, color = points[0]
+        out.append('<line x1="0" y1="%.1f" x2="1000" y2="%.1f" stroke-width="2" '
+                   'vector-effect="non-scaling-stroke" style="stroke: var(--c-%s)"/>'
+                   % (y, y, color))
+    else:
+        for i in range(n - 1):
+            x1, y1, c1 = points[i]
+            x2, y2, _ = points[i + 1]
+            out.append('<polygon points="%.1f,22 %.1f,%.1f %.1f,%.1f %.1f,22" '
+                       'style="fill: var(--c-%s); opacity: 0.16"/>'
+                       % (x1, x1, y1, x2, y2, x2, c1))
+        for i in range(n - 1):
+            x1, y1, c1 = points[i]
+            x2, y2, _ = points[i + 1]
+            out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
+                       'stroke-width="1.8" vector-effect="non-scaling-stroke" '
+                       'stroke-linecap="round" style="stroke: var(--c-%s)"/>'
+                       % (x1, y1, x2, y2, c1))
+
+    out.append("</svg>")
+    return "".join(out)
 
 
 def colorize(text):
@@ -313,7 +356,8 @@ def colorize(text):
 
 def page(body, page_title, description, root, theme="", accent=None):
     body_class = ' class="theme-%s"' % theme if theme else ""
-    accent = accent_html(accent or [])
+    if accent is None:
+        accent = accent_html([])
     return (TEMPLATE
             .replace("{{body}}", body)
             .replace("{{body_class}}", body_class)
@@ -392,6 +436,12 @@ def load_posts():
         except ValueError:
             raise SystemExit("文章日期格式不对（应为 YYYY-MM-DD）：%s" % path)
 
+        try:
+            mood = int(str(meta.get("mood", "0")).strip() or 0)
+        except ValueError:
+            mood = 0
+        mood = max(-100, min(100, mood))
+
         rendered = render_text(body)
         column = find_column(meta.get("column", "")) or default_column()
         if meta.get("column") and not column:
@@ -409,6 +459,7 @@ def load_posts():
             "video": meta.get("video", ""),
             "poster": meta.get("poster", ""),
             "column": column,
+            "mood": mood,
             "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
             "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
             "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
@@ -463,7 +514,7 @@ def build():
         theme_key = COLOR_VAR.get(p["column"]["key"], "") if p["column"] else ""
         page_html = page("\n".join(parts), title, p["summary"], "../",
                          p["column"]["key"] if p["column"] else "",
-                         [theme_key])
+                         accent_html([theme_key]))
         folder = p["column"]["key"] if p["column"] else "posts"
         (OUT / folder / (p["slug"] + ".html")).write_text(page_html, encoding="utf-8")
 
@@ -480,7 +531,7 @@ def build():
             page("\n".join(chunks),
                  "%s · %s" % (column["name"], SITE_TITLE),
                  column["description"] or SITE_DESC,
-                 "../", column["key"], [COLOR_VAR[column["key"]]]),
+                 "../", column["key"], accent_html([COLOR_VAR[column["key"]]])),
             encoding="utf-8")
 
     # 首页：开头是 about，然后是文章列表；首页不重复站名
@@ -491,13 +542,12 @@ def build():
                       % render_markdown(about_path.read_text(encoding="utf-8")))
 
     home_posts = [p for p in posts if p["pinned"]] + [p for p in posts if not p["pinned"]]
-    recent = list(reversed(home_posts))[-12:]
-    accent_keys = [COLOR_VAR.get(p["column"]["key"], "") if p["column"] else ""
-                   for p in recent]
+    chart_posts = list(reversed(home_posts))[-20:]
+    accent = mood_chart(chart_posts)
 
     index_body = '%s\n%s' % (about_html, post_list_html(home_posts, show_column=True))
     (OUT / "index.html").write_text(
-        page(index_body, SITE_TITLE, SITE_DESC, "", accent=accent_keys), encoding="utf-8")
+        page(index_body, SITE_TITLE, SITE_DESC, "", accent=accent), encoding="utf-8")
 
     # RSS
     if SITE_URL:
