@@ -3,7 +3,7 @@ title: 周六傍晚的漫步者
 date: 2026-11-08
 time: 18:18
 column: 随笔
-mood: -23
+mood: 不开心
 ---
 
 　　大家好，你们的小瑞又成功活到了周六，congratulations！

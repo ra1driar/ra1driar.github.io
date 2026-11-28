@@ -185,7 +185,13 @@
         <select id="column"></select>
       </label>
       <label>心情
-        <input id="mood" type="number" min="-100" max="100" step="10" value="0" style="width:76px">
+        <select id="mood">
+          <option>很不开心</option>
+          <option>不开心</option>
+          <option selected>一般</option>
+          <option>开心</option>
+          <option>很开心</option>
+        </select>
       </label>
       <input id="slug" type="hidden">
     </div>
@@ -297,7 +303,7 @@ async function openPost(file) {
   $("date").value = p.date;
   $("time").value = p.time || "";
   $("column").value = p.column;
-  $("mood").value = p.mood || 0;
+  $("mood").value = p.mood || "一般";
   $("slug").value = p.slug;
   $("summary").value = p.summary;
   $("video").value = p.video;
@@ -319,7 +325,7 @@ function newPost() {
   $("date").value = today || new Date().toISOString().slice(0, 10);
   $("time").value = nowTime;
   $("column").value = defaultColumn;
-  $("mood").value = 0;
+  $("mood").value = "一般";
   $("summary").value = "";
   $("video").value = "";
   $("pinned").checked = false;
@@ -354,7 +360,7 @@ function collect() {
     slug: $("slug").value,
     summary: $("summary").value,
     video: $("video").value,
-    mood: parseInt($("mood").value, 10) || 0,
+    mood: $("mood").value,
     pinned: $("pinned").checked,
     draft: $("draft").checked,
     aigc: $("aigc").checked,

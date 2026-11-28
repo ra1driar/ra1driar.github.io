@@ -305,6 +305,7 @@ def accent_html(keys):
 
 
 MOOD_LABELS = ["很不开心", "不开心", "一般", "开心", "很开心"]
+MOOD_VALUES = [-80, -40, 0, 40, 80]
 
 MOOD_FACES = [
     # 很不开心
@@ -331,20 +332,29 @@ MOOD_FACES = [
 ]
 
 
-def mood_level(mood):
-    if mood < -60:
-        return 0
-    if mood < -20:
-        return 1
-    if mood < 20:
+def parse_mood(value):
+    """五档心情：返回 0~4。兼容旧的 -100~100 数字。"""
+    text = str(value or "").strip()
+    if not text:
         return 2
-    if mood < 60:
+    if text in MOOD_LABELS:
+        return MOOD_LABELS.index(text)
+    try:
+        number = int(text)
+    except ValueError:
+        return 2
+    if number < -60:
+        return 0
+    if number < -20:
+        return 1
+    if number < 20:
+        return 2
+    if number < 60:
         return 3
     return 4
 
 
-def mood_face(mood):
-    level = mood_level(mood)
+def mood_face(level):
     return ('<svg class="mood-face" viewBox="0 0 24 24" width="20" height="20" '
             'fill="none" stroke="currentColor" stroke-width="1.6" '
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
@@ -360,7 +370,7 @@ def mood_chart(posts):
     points = []
     for i, p in enumerate(posts):
         x = width / 2 if n == 1 else width * i / (n - 1)
-        y = mid - p["mood"] / 100.0 * amp
+        y = mid - MOOD_VALUES[p["mood"]] / 100.0 * amp
         color = COLOR_VAR.get(p["column"]["key"], "essay") if p["column"] else "essay"
         points.append((x, y, color))
 
@@ -483,11 +493,7 @@ def load_posts():
         except ValueError:
             raise SystemExit("文章日期格式不对（应为 YYYY-MM-DD）：%s" % path)
 
-        try:
-            mood = int(str(meta.get("mood", "0")).strip() or 0)
-        except ValueError:
-            mood = 0
-        mood = max(-100, min(100, mood))
+        mood = parse_mood(meta.get("mood", ""))
 
         rendered = render_text(body)
         column = find_column(meta.get("column", "")) or default_column()
@@ -539,9 +545,8 @@ def build():
             " " + p["time"] if p["time"] else "")
         dt = p["date_str"] + ("T" + p["time"] if p["time"] else "")
         meta = '<time datetime="%s">%s</time>' % (dt, stamp)
-        value = ("%+d" % p["mood"]) if p["mood"] else "0"
-        meta += (' <span class="mood" title="%s">%s%s</span>'
-                 % (MOOD_LABELS[mood_level(p["mood"])], mood_face(p["mood"]), value))
+        label = MOOD_LABELS[p["mood"]]
+        meta += ' <span class="mood">%s%s</span>' % (mood_face(p["mood"]), label)
         if p["draft"]:
             meta += '<span class="badge badge-draft">草稿</span>'
         if p["aigc"]:
