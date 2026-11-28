@@ -33,5 +33,37 @@
 <footer class="site-footer">
   <img class="site-mark" src="../images/dsh.png" alt="DeepSeek Harness" width="26" height="26">
 </footer>
+<script>
+(function () {
+  var stats = document.querySelectorAll(".mood-stat");
+  if (!stats.length) return;
+  var items = document.querySelectorAll(".post-list li[data-mood]");
+  var empty = document.querySelector(".mood-empty");
+  var active = null;
+
+  function apply(level) {
+    active = level;
+    var visible = 0;
+    items.forEach(function (li) {
+      var show = level === null || li.getAttribute("data-mood") === level;
+      li.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+    stats.forEach(function (b) {
+      var on = b.getAttribute("data-mood") === level;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  stats.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var level = b.getAttribute("data-mood");
+      apply(active === level ? null : level);
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -366,7 +366,7 @@ def mood_chart(posts, counts):
     if not posts:
         return ""
 
-    width, mid, amp = 1000.0, 22.0, 19.0
+    width, mid, amp = 1000.0, 40.0, 34.0
     n = len(posts)
     points = []
     for i, p in enumerate(posts):
@@ -376,7 +376,7 @@ def mood_chart(posts, counts):
         points.append((x, y, color))
 
     out = ['<div class="mood-flex">',
-           '<svg class="mood-chart" viewBox="0 0 1000 44" '
+           '<svg class="mood-chart" viewBox="0 0 1000 80" '
            'preserveAspectRatio="none" role="img" aria-label="心情曲线">']
 
     # 五条水平虚线，对应五档心情
@@ -395,7 +395,7 @@ def mood_chart(posts, counts):
         for i in range(n - 1):
             x1, y1, c1 = points[i]
             x2, y2, _ = points[i + 1]
-            out.append('<polygon points="%.1f,22 %.1f,%.1f %.1f,%.1f %.1f,22" '
+            out.append('<polygon points="%.1f,40 %.1f,%.1f %.1f,%.1f %.1f,40" '
                        'style="fill: var(--c-%s); opacity: 0.16"/>'
                        % (x1, x1, y1, x2, y2, x2, c1))
         for i in range(n - 1):
@@ -410,8 +410,9 @@ def mood_chart(posts, counts):
 
     stats = ['<div class="mood-stats">']
     for level, label in enumerate(MOOD_LABELS):
-        stats.append('<span class="mood-stat">%s%s<b>%d</b></span>'
-                     % (mood_face(level), label, counts[level]))
+        stats.append('<button type="button" class="mood-stat" data-mood="%d" '
+                     'aria-pressed="false">%s%s<b>%d</b></button>'
+                     % (level, mood_face(level), label, counts[level]))
     stats.append("</div></div>")
     out.append("".join(stats))
     return "".join(out)
@@ -481,11 +482,12 @@ def post_list_html(posts, prefix="", show_column=False):
             p["column"]["key"], html.escape(p["column"]["name"]))
         folder = p["column"]["key"] if p["column"] else "posts"
         items.append(
-            '<li><a class="post-link" href="%s%s/%s.html">'
+            '<li data-mood="%d"><a class="post-link" href="%s%s/%s.html">'
             '<span class="post-meta">%s</span>'
             '<span class="post-title">%s</span>'
             '<span class="post-summary">%s</span></a></li>'
-            % (prefix, folder, p["slug"], meta, html.escape(p["title"]), html.escape(p["summary"]))
+            % (p["mood"], prefix, folder, p["slug"], meta,
+               html.escape(p["title"]), html.escape(p["summary"]))
         )
     return '<ul class="post-list">\n%s\n</ul>' % "\n".join(items)
 
@@ -617,7 +619,8 @@ def build():
     chart_posts = list(reversed(home_posts))[-20:]
     accent = mood_chart(chart_posts, counts)
 
-    index_body = '%s\n%s' % (about_html, post_list_html(home_posts, show_column=True))
+    index_body = '%s\n%s\n<p class="mood-empty" hidden>这个心情还没有文章。</p>' % (
+        about_html, post_list_html(home_posts, show_column=True))
     (OUT / "index.html").write_text(
         page(index_body, SITE_TITLE, SITE_DESC, "", accent=accent), encoding="utf-8")
 
