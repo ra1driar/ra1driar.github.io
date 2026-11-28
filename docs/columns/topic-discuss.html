@@ -40,14 +40,9 @@
     tip.className = "mood-tip";
     tip.hidden = true;
     plot.appendChild(tip);
-    var canHover = window.matchMedia("(hover: hover)").matches;
 
     function show(dot) {
-      tip.innerHTML = "";
-      var link = document.createElement("a");
-      link.href = dot.getAttribute("data-href");
-      link.textContent = dot.getAttribute("data-title");
-      tip.appendChild(link);
+      tip.textContent = dot.getAttribute("data-title");
       tip.hidden = false;
       tip.style.left = dot.offsetLeft + "px";
       tip.style.top = (dot.offsetTop - 10) + "px";
@@ -60,10 +55,6 @@
       dot.addEventListener("focus", function () { show(dot); });
       dot.addEventListener("pointerleave", hide);
       dot.addEventListener("blur", hide);
-      dot.addEventListener("click", function () {
-        if (canHover) window.location.href = dot.getAttribute("data-href");
-        else show(dot);
-      });
     });
     window.addEventListener("scroll", hide, { passive: true });
   }

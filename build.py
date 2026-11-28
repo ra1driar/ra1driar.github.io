@@ -410,13 +410,11 @@ def mood_chart(posts, counts):
     for i, p in enumerate(posts):
         x_pct = 50.0 if n == 1 else 100.0 * i / (n - 1)
         y_pct = points[i][1] / height * 100.0
-        folder = p["column"]["key"] if p["column"] else "posts"
-        href = "%s/%s.html" % (folder, p["slug"])
-        out.append('<button type="button" class="mood-dot" '
+        out.append('<span class="mood-dot" tabindex="0" '
                    'style="left:%.2f%%;top:%.2f%%;--dot:var(--c-%s)" '
-                   'data-title="%s" data-href="%s" aria-label="%s"></button>'
+                   'data-title="%s" aria-label="%s"></span>'
                    % (x_pct, y_pct, points[i][2],
-                      html.escape(p["title"], quote=True), href,
+                      html.escape(p["title"], quote=True),
                       html.escape(p["title"], quote=True)))
 
     out.append("</div>")
