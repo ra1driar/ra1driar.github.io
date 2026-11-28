@@ -371,8 +371,28 @@ li { margin: 0.25rem 0; }
   margin-bottom: 0.5rem;
 }
 
-.post-list { list-style: none; padding: 0; margin: 2rem 0 0; }
-.post-list li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.post-list {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.post-list li {
+  background: color-mix(in srgb, var(--theme, #888) 9%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--theme, var(--line)) 26%, var(--line));
+  border-radius: 10px;
+  padding: 0.95rem 1.15rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.post-list li:hover {
+  border-color: color-mix(in srgb, var(--theme, var(--line)) 48%, var(--line));
+  box-shadow: 0 12px 26px -20px color-mix(in srgb, var(--theme, #888) 80%, transparent);
+  transform: translateY(-1px);
+}
 
 .post-link {
   display: block;

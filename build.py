@@ -495,11 +495,12 @@ def post_list_html(posts, prefix="", show_column=False):
             p["column"]["key"], html.escape(p["column"]["name"]))
         folder = p["column"]["key"] if p["column"] else "posts"
         items.append(
-            '<li data-mood="%d"><a class="post-link" href="%s%s/%s.html">'
+            '<li data-mood="%d" class="theme-%s"><a class="post-link" href="%s%s/%s.html">'
             '<span class="post-meta">%s</span>'
             '<span class="post-title">%s</span>'
             '<span class="post-summary">%s</span></a></li>'
-            % (p["mood"], prefix, folder, p["slug"], meta,
+            % (p["mood"], p["column"]["key"] if p["column"] else "essay",
+               prefix, folder, p["slug"], meta,
                html.escape(p["title"]), html.escape(p["summary"]))
         )
     return '<ul class="post-list">\n%s\n</ul>' % "\n".join(items)
