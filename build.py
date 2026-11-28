@@ -348,6 +348,10 @@ def post_list_html(posts, prefix="", show_column=False):
         stamp = p["date_str"] + " " + weekday + (" " + p["time"] if p["time"] else "")
         dt = p["date_str"] + ("T" + p["time"] if p["time"] else "")
         meta = '<time datetime="%s">%s</time>' % (dt, stamp)
+        if p["draft"]:
+            meta += '<span class="badge badge-draft">草稿</span>'
+        if p["aigc"]:
+            meta += '<span class="badge badge-aigc">AIGC</span>'
         if show_column and p["column"]:
             meta += '<span class="post-column theme-%s">%s</span>' % (
             p["column"]["key"], html.escape(p["column"]["name"]))
@@ -366,9 +370,6 @@ def load_posts():
     posts = []
     for path in sorted(POSTS.glob("*.md")):
         meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
-        if meta.get("draft", "").lower() in ("true", "yes", "1"):
-            continue
-
         stem = path.stem
         m = re.match(r"^(\d{4}-\d{2}-\d{2})-(.+)$", stem)
         if m:
@@ -399,6 +400,8 @@ def load_posts():
             "video": meta.get("video", ""),
             "poster": meta.get("poster", ""),
             "column": column,
+            "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
+            "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
         })
 
     posts.sort(key=lambda p: (p["date"], p["time"].rjust(5, "0"), p["title"]), reverse=True)
@@ -428,6 +431,10 @@ def build():
             " " + p["time"] if p["time"] else "")
         dt = p["date_str"] + ("T" + p["time"] if p["time"] else "")
         meta = '<time datetime="%s">%s</time>' % (dt, stamp)
+        if p["draft"]:
+            meta += '<span class="badge badge-draft">草稿</span>'
+        if p["aigc"]:
+            meta += '<span class="badge badge-aigc">AIGC</span>'
         if p["column"]:
             meta += ' · <a href="../columns/%s.html">%s</a>' % (
                 p["column"]["key"], html.escape(p["column"]["name"]))
@@ -490,6 +497,8 @@ def build():
         base = ""
     entries = []
     for p in posts:
+        if p["draft"]:
+            continue
         folder = p["column"]["key"] if p["column"] else "posts"
         rel = folder + "/" + p["slug"] + ".html"
         link = base + rel if base else rel

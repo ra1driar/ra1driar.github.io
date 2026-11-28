@@ -42,6 +42,7 @@ def read_post(path):
         "summary": meta.get("summary", ""),
         "video": meta.get("video", ""),
         "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
+        "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
         "body": body.lstrip("\n"),
     }
 
@@ -81,6 +82,8 @@ def write_post(data):
         lines.append("video: %s" % data["video"].strip())
     if data.get("draft"):
         lines.append("draft: true")
+    if data.get("aigc"):
+        lines.append("aigc: true")
     lines.append("---")
     lines.append("")
 

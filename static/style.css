@@ -46,6 +46,16 @@
 .c-topic { color: var(--c-topic); }
 
 @media (prefers-color-scheme: dark) {
+  .badge-draft {
+    color: #e0c48a;
+    background: rgba(224, 196, 138, 0.1);
+    border-color: rgba(224, 196, 138, 0.35);
+  }
+  .badge-aigc {
+    color: #c3b1ef;
+    background: rgba(195, 177, 239, 0.1);
+    border-color: rgba(195, 177, 239, 0.3);
+  }
   .theme-essay { --theme-soft: rgba(255, 133, 168, 0.16); }
   .theme-reading { --theme-soft: rgba(51, 184, 230, 0.16); }
   .theme-topic-discuss { --theme-soft: rgba(143, 191, 168, 0.14); }
@@ -257,6 +267,28 @@ li { margin: 0.25rem 0; }
   line-height: 1;
   padding: 0.2rem 0.45rem;
   border-radius: 3px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 0.22rem 0.4rem;
+  border-radius: 3px;
+  margin-left: 0.4rem;
+  letter-spacing: 0.02em;
+}
+
+.badge-draft {
+  color: #8a6d3b;
+  background: #fdf6e3;
+  border: 1px dashed #d9c48a;
+}
+
+.badge-aigc {
+  color: #6b4fa0;
+  background: #f3eefc;
+  border: 1px solid #ddd1f2;
 }
 
 .post-title {

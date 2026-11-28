@@ -88,6 +88,13 @@
   .row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
   label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 12px; color: var(--muted); }
   label.grow { flex: 1; min-width: 200px; }
+  label.check {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 13px;
+    color: var(--fg);
+  }
   input, select, textarea, button {
     font: inherit;
     color: var(--fg);
@@ -176,12 +183,8 @@
       <label class="grow">视频
         <input id="video" placeholder="videos/demo.mp4，可留空">
       </label>
-      <label>草稿
-        <select id="draft">
-          <option value="">否</option>
-          <option value="1">是</option>
-        </select>
-      </label>
+      <label class="check"><input type="checkbox" id="draft"> 草稿</label>
+      <label class="check"><input type="checkbox" id="aigc"> AIGC</label>
     </div>
 
     <label>正文（Markdown）
@@ -249,7 +252,8 @@ async function loadList() {
     main.className = "item-main";
     const d = document.createElement("span");
     d.className = "d";
-    d.textContent = p.date + " · " + (p.column || "未分类") + (p.draft ? " · 草稿" : "");
+    d.textContent = p.date + " · " + (p.column || "未分类") +
+      (p.draft ? " · 草稿" : "") + (p.aigc ? " · AIGC" : "");
     const title = document.createElement("span");
     title.className = "t";
     title.textContent = p.title;
@@ -275,7 +279,8 @@ async function openPost(file) {
   $("slug").value = p.slug;
   $("summary").value = p.summary;
   $("video").value = p.video;
-  $("draft").value = p.draft ? "1" : "";
+  $("draft").checked = !!p.draft;
+  $("aigc").checked = !!p.aigc;
   $("body").value = p.body;
   $("delete").disabled = false;
   document.title = "编辑 · " + p.title;
@@ -293,7 +298,8 @@ function newPost() {
   $("column").value = "";
   $("summary").value = "";
   $("video").value = "";
-  $("draft").value = "";
+  $("draft").checked = false;
+  $("aigc").checked = false;
   $("body").value = "";
   autoSlug();
   $("delete").disabled = true;
@@ -313,7 +319,8 @@ function collect() {
     slug: $("slug").value,
     summary: $("summary").value,
     video: $("video").value,
-    draft: $("draft").value === "1",
+    draft: $("draft").checked,
+    aigc: $("aigc").checked,
     body: $("body").value,
   };
 }
