@@ -8,6 +8,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -21,6 +22,14 @@ import build
 
 ROOT = Path(__file__).resolve().parent
 POSTS = ROOT / "posts"
+TRASH = POSTS / ".trash"
+
+
+def to_trash(path):
+    """不直接删除，挪到 posts/.trash，误删还能找回来。"""
+    TRASH.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    shutil.move(str(path), str(TRASH / ("%s-%s" % (stamp, path.name))))
 EDITOR = ROOT / "editor.html"
 HOST = "127.0.0.1"
 
@@ -109,7 +118,7 @@ def write_post(data):
     if old and old != stem:
         old_path = POSTS / (old + ".md")
         if old_path.exists():
-            old_path.unlink()
+            to_trash(old_path)
 
     return stem
 
@@ -188,7 +197,14 @@ class Handler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         if path == "/":
-            self._send(200, EDITOR.read_text(encoding="utf-8"), "text/html")
+            body = EDITOR.read_text(encoding="utf-8")
+            data = body.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
         elif path == "/style.css":
             self._send(200, (ROOT / "static" / "style.css").read_bytes(), "text/css")
         elif path.startswith(("/images/", "/videos/")):
@@ -250,7 +266,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not target.exists():
                     self._json({"ok": False, "log": "文件不存在"}, 404)
                     return
-                target.unlink()
+                to_trash(target)
                 ok, log = run_build()
                 self._json({"ok": ok, "log": log})
             else:
