@@ -63,6 +63,7 @@ def load_columns():
 
 
 COLUMNS = load_columns()
+COLUMN_COUNTS = {}
 
 
 def default_column():
@@ -89,8 +90,10 @@ def nav_html(root, active=""):
         cls = "theme-%s" % c["key"]
         if c["key"] == active:
             cls += " active"
-        links.append('<a class="%s" href="%scolumns/%s.html">%s</a>'
-                     % (cls, root, c["key"], html.escape(c["name"])))
+        count = COLUMN_COUNTS.get(c["key"], 0)
+        links.append('<a class="%s" href="%scolumns/%s.html">%s'
+                     '<span class="nav-count">%d</span></a>'
+                     % (cls, root, c["key"], html.escape(c["name"]), count))
     return "".join(links)
 
 
@@ -562,6 +565,14 @@ def build():
         (OUT / "CNAME").write_text(SITE["domain"] + "\n", encoding="utf-8")
 
     posts = load_posts()
+
+    COLUMN_COUNTS.clear()
+    for c in COLUMNS:
+        COLUMN_COUNTS[c["key"]] = 0
+    for p in posts:
+        if p["column"]:
+            COLUMN_COUNTS[p["column"]["key"]] = COLUMN_COUNTS.get(
+                p["column"]["key"], 0) + 1
 
     # 文章页：有专栏的放 /<column key>/ 下，没有的放 /posts/
     folders = sorted({p["column"]["key"] if p["column"] else "posts" for p in posts})

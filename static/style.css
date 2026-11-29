@@ -268,6 +268,15 @@ a:hover { text-decoration: underline; }
   text-decoration: none;
 }
 
+.nav-count {
+  font-size: 0.85em;
+  opacity: 0.65;
+  margin-left: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-nav a.active .nav-count { opacity: 0.85; }
+
 .site-nav a.active {
   background: var(--theme, var(--link));
   border-color: var(--theme, var(--link));
