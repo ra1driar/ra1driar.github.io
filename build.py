@@ -627,7 +627,7 @@ def build():
     counts = [0] * len(MOOD_LABELS)
     for p in home_posts:
         counts[p["mood"]] += 1
-    chart_posts = list(reversed(home_posts))[-20:]
+    chart_posts = list(reversed(posts))[-20:]
     accent = mood_chart(chart_posts, counts)
 
     index_body = '%s\n%s\n<p class="mood-empty" hidden>这个心情还没有文章。</p>' % (
