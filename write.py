@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import webbrowser
 from datetime import date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -120,18 +121,36 @@ def run_build():
 
 
 def git_publish(title):
-    def run(*args):
-        return subprocess.run(["git", *args], cwd=str(ROOT),
-                              capture_output=True, text=True)
+    def run(*args, timeout=None):
+        try:
+            return subprocess.run(["git", *args], cwd=str(ROOT),
+                                  capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            class Timeout:
+                returncode = 124
+                stdout = ""
+                stderr = "命令超时（%s）" % " ".join(args)
+            return Timeout()
 
     logs = []
     add = run("add", "posts", "docs")
     logs.append(add.stderr.strip())
     commit = run("commit", "-m", "post: %s" % title)
     logs.append((commit.stdout + commit.stderr).strip())
-    push = run("push")
-    logs.append((push.stdout + push.stderr).strip())
-    ok = push.returncode == 0
+
+    ok = False
+    for attempt in range(3):
+        push = run("push", timeout=90)
+        if push.returncode == 0:
+            ok = True
+            break
+        last = (push.stdout + push.stderr).strip()
+        if attempt < 2:
+            time.sleep(5)
+
+    logs.append((last if not ok else (push.stdout + push.stderr).strip()))
+    if not ok:
+        logs.append("推送重试 3 次仍失败，多半是网络；已提交到本地，稍后再点一次发布即可。")
     return ok, "\n".join(x for x in logs if x)
 
 
