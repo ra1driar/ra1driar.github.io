@@ -22,9 +22,9 @@
 <h1>话题讨论</h1>
 <p class="intro">对某个话题的讨论。</p>
 <ul class="post-list">
-<li data-mood="2" class="theme-topic-discuss"><a class="post-link" href="../topic-discuss/post-2159.html"><span class="post-meta"><time datetime="2026-11-29T21:59">2026-11-29 周日 21:59</time><span class="badge badge-draft">草稿</span></span><span class="post-title">平衡和偏离</span><span class="post-summary">todo</span></a></li>
-<li data-mood="2" class="theme-topic-discuss"><a class="post-link" href="../topic-discuss/post-0129.html"><span class="post-meta"><time datetime="2026-11-29T01:29">2026-11-29 周日 01:29</time><span class="badge badge-pin">置顶</span><span class="badge badge-draft">草稿</span></span><span class="post-title">我是谁？</span><span class="post-summary">自我评价，占坑todo</span></a></li>
-<li data-mood="2" class="theme-topic-discuss"><a class="post-link" href="../topic-discuss/post-0006.html"><span class="post-meta"><time datetime="2026-11-28T00:08">2026-11-28 周六 00:08</time><span class="badge badge-draft">草稿</span></span><span class="post-title">人和人的感情和信任究竟是如何建立的？</span><span class="post-summary">小瑞辛勤探究中</span></a></li>
+<li data-mood="2" data-column="topic-discuss" class="theme-topic-discuss"><a class="post-link" href="../topic-discuss/post-2159.html"><span class="post-meta"><time datetime="2026-11-29T21:59">2026-11-29 周日 21:59</time><span class="badge badge-draft">草稿</span></span><span class="post-title">平衡和偏离</span><span class="post-summary">todo</span></a></li>
+<li data-mood="2" data-column="topic-discuss" class="theme-topic-discuss"><a class="post-link" href="../topic-discuss/post-0129.html"><span class="post-meta"><time datetime="2026-11-29T01:29">2026-11-29 周日 01:29</time><span class="badge badge-pin">置顶</span><span class="badge badge-draft">草稿</span></span><span class="post-title">我是谁？</span><span class="post-summary">自我评价，占坑todo</span></a></li>
+<li data-mood="2" data-column="topic-discuss" class="theme-topic-discuss"><a class="post-link" href="../topic-discuss/post-0006.html"><span class="post-meta"><time datetime="2026-11-28T00:08">2026-11-28 周六 00:08</time><span class="badge badge-draft">草稿</span></span><span class="post-title">人和人的感情和信任究竟是如何建立的？</span><span class="post-summary">小瑞辛勤探究中</span></a></li>
 </ul>
 </main>
 <footer class="site-footer">
@@ -62,28 +62,56 @@
   if (!stats.length) return;
   var items = document.querySelectorAll(".post-list li[data-mood]");
   var empty = document.querySelector(".mood-empty");
-  var active = null;
+  var columns = document.querySelectorAll(".site-nav a[class*='theme-']");
+  var state = { column: null, moods: [] };
 
-  function apply(level) {
-    active = level;
+  function matches(li) {
+    if (state.column && li.getAttribute("data-column") !== state.column) return false;
+    if (state.moods.length &&
+        state.moods.indexOf(li.getAttribute("data-mood")) === -1) return false;
+    return true;
+  }
+
+  function apply() {
     var visible = 0;
     items.forEach(function (li) {
-      var showIt = level === null || li.getAttribute("data-mood") === level;
-      li.style.display = showIt ? "" : "none";
-      if (showIt) visible++;
+      var show = matches(li);
+      li.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+    columns.forEach(function (a) {
+      var on = !!state.column && a.classList.contains("theme-" + state.column);
+      a.classList.toggle("active", on);
     });
     stats.forEach(function (b) {
-      var on = b.getAttribute("data-mood") === level;
+      var on = state.moods.indexOf(b.getAttribute("data-mood")) !== -1;
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     if (empty) empty.hidden = visible > 0;
   }
 
+  columns.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var key = "";
+      a.classList.forEach(function (c) {
+        if (c.indexOf("theme-") === 0) key = c.slice(6);
+      });
+      if (!key) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      state.column = state.column === key ? null : key;
+      apply();
+    });
+  });
+
   stats.forEach(function (b) {
     b.addEventListener("click", function () {
       var level = b.getAttribute("data-mood");
-      apply(active === level ? null : level);
+      var i = state.moods.indexOf(level);
+      if (i === -1) state.moods.push(level);
+      else state.moods.splice(i, 1);
+      apply();
     });
   });
 })();
