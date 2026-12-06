@@ -458,12 +458,6 @@ def page(body, page_title, description, root, theme="", accent=None):
             .replace("{{root}}", root))
 
 
-def plain_text(fragment, limit=20):
-    text = html.unescape(re.sub(r"<[^>]+>", " ", fragment))
-    text = re.sub(r"\s+", " ", text).strip()
-    return text if len(text) <= limit else text[:limit].rstrip() + "…"
-
-
 def prefix_urls(fragment, prefix):
     """文章页在 /posts/ 下，把相对链接补成相对站点根。"""
     return re.sub(
@@ -499,12 +493,10 @@ def post_list_html(posts, prefix="", show_column=False):
             '<li data-mood="%d" data-column="%s" class="theme-%s">'
             '<a class="post-link" href="%s%s/%s.html">'
             '<span class="post-meta">%s</span>'
-            '<span class="post-title">%s</span>'
-            '<span class="post-summary">%s</span></a></li>'
+            '<span class="post-title">%s</span></a></li>'
             % (p["mood"], p["column"]["key"] if p["column"] else "essay",
                p["column"]["key"] if p["column"] else "essay",
-               prefix, folder, p["slug"], meta,
-               html.escape(p["title"]), html.escape(p["summary"]))
+               prefix, folder, p["slug"], meta, html.escape(p["title"]))
         )
     return '<ul class="post-list">\n%s\n</ul>' % "\n".join(items)
 
@@ -540,12 +532,10 @@ def load_posts():
             print("警告：%s 的 column「%s」不在 columns.ini 里，按未分类处理"
                   % (path.name, meta.get("column")))
         title = meta.get("title") or slug
-        summary = meta.get("summary") or plain_text(rendered)
         source = meta.get("source", "").strip()
         if column and column["key"] == "excerpt":
             first = (raw_body.strip().split("\n") or [""])[0].strip()
             title = meta.get("title") or (first[:24] + ("…" if len(first) > 24 else ""))
-            summary = source or meta.get("summary", "")
 
         posts.append({
             "path": path,
@@ -553,7 +543,6 @@ def load_posts():
             "date": date,
             "date_str": date.strftime("%Y-%m-%d"),
             "time": meta.get("time", "").strip(),
-            "summary": summary,
             "source": source,
             "slug": slug,
             "body": rendered,
@@ -633,7 +622,7 @@ def build():
 
         title = "%s · %s" % (p["title"], SITE_TITLE)
         theme_key = COLOR_VAR.get(p["column"]["key"], "") if p["column"] else ""
-        page_html = page("\n".join(parts), title, p["summary"], "../",
+        page_html = page("\n".join(parts), title, SITE_DESC, "../",
                          p["column"]["key"] if p["column"] else "",
                          accent_html([theme_key]))
         folder = p["column"]["key"] if p["column"] else "posts"
@@ -704,13 +693,12 @@ def build():
         link = base + rel if base else rel
         entries.append(
             "<item><title>%s</title><link>%s</link><guid>%s</guid>"
-            "<pubDate>%s</pubDate>%s<description>%s</description></item>"
+            "<pubDate>%s</pubDate>%s</item>"
             % (html.escape(p["title"]), html.escape(link), html.escape(link),
                p["date"].strftime("%a, %d %b %Y ") + (
                    (p["time"] or "00:00") + ":00 +0800"),
                "<category>%s</category>" % html.escape(p["column"]["name"])
-               if p["column"] else "",
-               html.escape(p["summary"]))
+               if p["column"] else "")
         )
     feed = ('<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0"><channel>'
             "<title>%s</title><link>%s</link><description>%s</description>"

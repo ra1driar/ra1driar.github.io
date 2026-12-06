@@ -50,7 +50,6 @@ def read_post(path):
         "title": meta.get("title", path.stem),
         "column": meta.get("column") or (build.COLUMNS[0]["name"] if build.COLUMNS else "随笔"),
         "mood": build.MOOD_LABELS[build.parse_mood(meta.get("mood", ""))],
-        "summary": meta.get("summary", ""),
         "source": meta.get("source", ""),
         "video": meta.get("video", ""),
         "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
@@ -105,8 +104,6 @@ def write_post(data):
         lines.append("source: %s" % source)
     if mood != "一般":
         lines.append("mood: %s" % mood)
-    if not is_excerpt and (data.get("summary") or "").strip():
-        lines.append("summary: %s" % data["summary"].strip())
     if (data.get("video") or "").strip():
         lines.append("video: %s" % data["video"].strip())
     if data.get("pinned"):
