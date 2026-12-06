@@ -511,9 +511,23 @@ li { margin: 0.25rem 0; }
   font-size: 0.82rem;
 }
 
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: start;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero .about {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .excerpt-spot {
-  margin: 2.5rem 0 0;
-  padding: 1.1rem 1.3rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
   border-radius: 10px;
   background: color-mix(in srgb, var(--c-excerpt) 7%, var(--bg));
   border: 1px solid color-mix(in srgb, var(--c-excerpt) 26%, var(--line));
@@ -527,11 +541,14 @@ li { margin: 0.25rem 0; }
 }
 
 .excerpt-item {
-  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   color: var(--fg);
   text-decoration: none;
-  font-size: 0.98rem;
-  line-height: 1.9;
+  font-size: 0.92rem;
+  line-height: 1.8;
 }
 
 .excerpt-item:hover { color: var(--c-excerpt); }

@@ -689,8 +689,10 @@ def build():
                         '<div class="excerpt-label">摘抄本</div>%s</section>'
                         % "".join(items))
 
-    index_body = '%s\n%s\n%s\n<p class="mood-empty" hidden>没有符合条件的文章。</p>' % (
-        about_html, excerpt_html, post_list_html(home_posts, show_column=True))
+    hero_html = ('<div class="hero">%s%s</div>' % (about_html, excerpt_html)
+                 if excerpt_html else about_html)
+    index_body = '%s\n%s\n<p class="mood-empty" hidden>没有符合条件的文章。</p>' % (
+        hero_html, post_list_html(home_posts, show_column=True))
     (OUT / "index.html").write_text(
         page(index_body, SITE_TITLE, SITE_DESC, "", accent=accent), encoding="utf-8")
 
