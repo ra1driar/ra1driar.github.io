@@ -119,6 +119,8 @@
     outline: none;
   }
   input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  .comment-box { min-height: 90px; }
+
   textarea {
     width: 100%;
     min-height: 300px;
@@ -208,8 +210,12 @@
       <label class="check"><input type="checkbox" id="aigc"> AIGC</label>
     </div>
 
-    <label>正文（Markdown）
+    <label>正文
       <textarea id="body" placeholder="在这里写正文……"></textarea>
+    </label>
+
+    <label>评论（摘抄本用，可留空）
+      <textarea id="comment" class="comment-box" placeholder="给这条摘抄写点评论"></textarea>
     </label>
 
     <div class="actions">
@@ -311,6 +317,7 @@ async function openPost(file) {
   $("draft").checked = !!p.draft;
   $("aigc").checked = !!p.aigc;
   $("body").value = p.body;
+  $("comment").value = p.comment || "";
   $("delete").disabled = false;
   document.title = "编辑 · " + p.title;
   status("正在编辑《" + p.title + "》");
@@ -332,6 +339,7 @@ function newPost() {
   $("draft").checked = false;
   $("aigc").checked = false;
   $("body").value = "";
+  $("comment").value = "";
   autoSlug();
   $("delete").disabled = true;
   document.title = "写文章 · ra1driar 的内心";
@@ -365,6 +373,7 @@ function collect() {
     draft: $("draft").checked,
     aigc: $("aigc").checked,
     body: $("body").value,
+    comment: $("comment").value,
   };
 }
 
@@ -430,7 +439,7 @@ async function boot() {
   $("save").onclick = save;
   $("publish").onclick = publish;
   $("delete").onclick = remove;
-  ["title", "date", "time", "column", "summary", "video", "body",
+  ["title", "date", "time", "column", "summary", "video", "body", "comment",
    "pinned", "draft", "aigc", "mood"].forEach((id) => {
     $(id).addEventListener("input", () => { dirty = true; });
     $(id).addEventListener("change", () => { dirty = true; });

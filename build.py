@@ -295,7 +295,8 @@ def parse_front_matter(text):
     return meta, text
 
 
-COLOR_VAR = {"essay": "essay", "reading": "reading", "topic-discuss": "topic"}
+COLOR_VAR = {"essay": "essay", "reading": "reading",
+             "topic-discuss": "topic", "excerpt": "excerpt"}
 
 
 def accent_html(keys):
@@ -527,7 +528,13 @@ def load_posts():
 
         mood = parse_mood(meta.get("mood", ""))
 
-        rendered = render_text(body)
+        raw_body = body
+        comment = ""
+        if "\n::comment::\n" in raw_body:
+            raw_body, comment = raw_body.split("\n::comment::\n", 1)
+            comment = comment.strip()
+
+        rendered = render_text(raw_body)
         column = find_column(meta.get("column", "")) or default_column()
         if meta.get("column") and not column:
             print("警告：%s 的 column「%s」不在 columns.ini 里，按未分类处理"
@@ -541,6 +548,8 @@ def load_posts():
             "summary": meta.get("summary") or plain_text(rendered),
             "slug": slug,
             "body": rendered,
+            "quote": raw_body.strip(),
+            "comment": comment,
             "video": meta.get("video", ""),
             "poster": meta.get("poster", ""),
             "column": column,
@@ -603,6 +612,11 @@ def build():
                          'playsinline src="../%s"%s></video></figure>'
                          % (p["video"], poster))
         parts.append(prefix_urls(p["body"], "../"))
+        if p["comment"]:
+            parts.append('<div class="excerpt-comment">'
+                         '<span class="excerpt-comment-label">评论</span>'
+                         '<div class="excerpt-comment-body">%s</div></div>'
+                         % html.escape(p["comment"]).replace("\n", "<br>"))
         parts.append("</article>")
 
         title = "%s · %s" % (p["title"], SITE_TITLE)
@@ -643,8 +657,22 @@ def build():
     chart_posts = list(reversed(posts))[-20:]
     accent = mood_chart(chart_posts, counts)
 
-    index_body = '%s\n%s\n<p class="mood-empty" hidden>没有符合条件的文章。</p>' % (
-        about_html, post_list_html(home_posts, show_column=True))
+    excerpts = [p for p in posts
+                if p["column"] and p["column"]["key"] == "excerpt"]
+    excerpt_html = ""
+    if excerpts:
+        items = []
+        for i, p in enumerate(excerpts):
+            href = "excerpt/%s.html" % p["slug"]
+            items.append('<a class="excerpt-item" href="%s"%s>%s</a>'
+                         % (href, "" if i == 0 else " hidden",
+                            html.escape(p["quote"]).replace("\n", "<br>")))
+        excerpt_html = ('<section class="excerpt-spot">'
+                        '<div class="excerpt-label">摘抄本</div>%s</section>'
+                        % "".join(items))
+
+    index_body = '%s\n%s\n%s\n<p class="mood-empty" hidden>没有符合条件的文章。</p>' % (
+        about_html, excerpt_html, post_list_html(home_posts, show_column=True))
     (OUT / "index.html").write_text(
         page(index_body, SITE_TITLE, SITE_DESC, "", accent=accent), encoding="utf-8")
 

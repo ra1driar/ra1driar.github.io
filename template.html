@@ -52,6 +52,12 @@
     window.addEventListener("scroll", hide, { passive: true });
   }
 
+  var excerpts = document.querySelectorAll(".excerpt-item");
+  if (excerpts.length > 1) {
+    excerpts.forEach(function (el) { el.hidden = true; });
+    excerpts[Math.floor(Math.random() * excerpts.length)].hidden = false;
+  }
+
   var stats = document.querySelectorAll(".mood-stat");
   if (!stats.length) return;
   var items = document.querySelectorAll(".post-list li[data-mood]");

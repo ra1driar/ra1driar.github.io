@@ -37,6 +37,10 @@ HOST = "127.0.0.1"
 
 def read_post(path):
     meta, body = build.parse_front_matter(path.read_text(encoding="utf-8"))
+    comment = ""
+    if "\n::comment::\n" in body:
+        body, comment = body.split("\n::comment::\n", 1)
+        comment = comment.strip()
     m = re.match(r"^(\d{4}-\d{2}-\d{2})-(.+)$", path.stem)
     return {
         "file": path.stem,
@@ -51,7 +55,8 @@ def read_post(path):
         "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
         "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
         "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
-        "body": body.lstrip("\n"),
+        "body": body.strip("\n"),
+        "comment": comment,
     }
 
 
@@ -67,6 +72,7 @@ def write_post(data):
     day = (data.get("date") or "").strip() or date.today().isoformat()
     slug = (data.get("slug") or "").strip() or ("post-" + datetime.now().strftime("%H%M"))
     body = (data.get("body") or "").replace("\r\n", "\n").strip("\n")
+    comment = (data.get("comment") or "").strip()
 
     if not title:
         raise ValueError("标题不能为空")
@@ -112,8 +118,12 @@ def write_post(data):
             stem = "%s-%d" % (base, n)
             n += 1
 
+    content = "\n".join(lines) + "\n\n" + body + "\n"
+    if comment:
+        content += "\n::comment::\n" + comment + "\n"
+
     path = POSTS / (stem + ".md")
-    path.write_text("\n".join(lines) + "\n" + body + "\n", encoding="utf-8")
+    path.write_text(content, encoding="utf-8")
 
     if old and old != stem:
         old_path = POSTS / (old + ".md")
