@@ -42,13 +42,22 @@ def read_post(path):
         body, comment = body.split("\n::comment::\n", 1)
         comment = comment.strip()
     m = re.match(r"^(\d{4}-\d{2}-\d{2})-(.+)$", path.stem)
+    column = meta.get("column") or (build.COLUMNS[0]["name"] if build.COLUMNS else "随笔")
+    title = meta.get("title") or ""
+    column_obj = build.find_column(column)
+    if not title:
+        if column_obj and column_obj["key"] == "excerpt":
+            first = (body.strip().split("\n") or [""])[0].strip()
+            title = first[:24] + ("…" if len(first) > 24 else "")
+        title = title or path.stem
+
     return {
         "file": path.stem,
         "slug": m.group(2) if m else path.stem,
         "date": meta.get("date") or (m.group(1) if m else ""),
         "time": meta.get("time", ""),
-        "title": meta.get("title", path.stem),
-        "column": meta.get("column") or (build.COLUMNS[0]["name"] if build.COLUMNS else "随笔"),
+        "title": title,
+        "column": column,
         "mood": build.MOOD_LABELS[build.parse_mood(meta.get("mood", ""))],
         "source": meta.get("source", ""),
         "video": meta.get("video", ""),
