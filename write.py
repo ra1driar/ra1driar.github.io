@@ -51,6 +51,7 @@ def read_post(path):
         "column": meta.get("column") or (build.COLUMNS[0]["name"] if build.COLUMNS else "随笔"),
         "mood": build.MOOD_LABELS[build.parse_mood(meta.get("mood", ""))],
         "summary": meta.get("summary", ""),
+        "source": meta.get("source", ""),
         "video": meta.get("video", ""),
         "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
         "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
@@ -69,12 +70,17 @@ def list_posts():
 
 def write_post(data):
     title = (data.get("title") or "").strip()
+    column_name = (data.get("column") or "").strip() or (
+        build.COLUMNS[0]["name"] if build.COLUMNS else "随笔")
+    column_obj = build.find_column(column_name)
+    is_excerpt = bool(column_obj and column_obj["key"] == "excerpt")
+    source = (data.get("source") or "").strip()
     day = (data.get("date") or "").strip() or date.today().isoformat()
     slug = (data.get("slug") or "").strip() or ("post-" + datetime.now().strftime("%H%M"))
     body = (data.get("body") or "").replace("\r\n", "\n").strip("\n")
     comment = (data.get("comment") or "").strip()
 
-    if not title:
+    if not title and not is_excerpt:
         raise ValueError("标题不能为空")
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", day):
         raise ValueError("日期格式应为 YYYY-MM-DD")
@@ -89,13 +95,17 @@ def write_post(data):
 
     mood = build.MOOD_LABELS[build.parse_mood(data.get("mood", ""))]
 
-    lines = ["---", "title: %s" % title, "date: %s" % day, "time: %s" % hhmm]
-    column = (data.get("column") or "").strip() or (
-        build.COLUMNS[0]["name"] if build.COLUMNS else "随笔")
-    lines.append("column: %s" % column)
+    lines = ["---"]
+    if title:
+        lines.append("title: %s" % title)
+    lines.append("date: %s" % day)
+    lines.append("time: %s" % hhmm)
+    lines.append("column: %s" % column_name)
+    if is_excerpt and source:
+        lines.append("source: %s" % source)
     if mood != "一般":
         lines.append("mood: %s" % mood)
-    if (data.get("summary") or "").strip():
+    if not is_excerpt and (data.get("summary") or "").strip():
         lines.append("summary: %s" % data["summary"].strip())
     if (data.get("video") or "").strip():
         lines.append("video: %s" % data["video"].strip())

@@ -539,13 +539,22 @@ def load_posts():
         if meta.get("column") and not column:
             print("警告：%s 的 column「%s」不在 columns.ini 里，按未分类处理"
                   % (path.name, meta.get("column")))
+        title = meta.get("title") or slug
+        summary = meta.get("summary") or plain_text(rendered)
+        source = meta.get("source", "").strip()
+        if column and column["key"] == "excerpt":
+            first = (raw_body.strip().split("\n") or [""])[0].strip()
+            title = meta.get("title") or (first[:24] + ("…" if len(first) > 24 else ""))
+            summary = source or meta.get("summary", "")
+
         posts.append({
             "path": path,
-            "title": meta.get("title") or slug,
+            "title": title,
             "date": date,
             "date_str": date.strftime("%Y-%m-%d"),
             "time": meta.get("time", "").strip(),
-            "summary": meta.get("summary") or plain_text(rendered),
+            "summary": summary,
+            "source": source,
             "slug": slug,
             "body": rendered,
             "quote": raw_body.strip(),
@@ -603,15 +612,18 @@ def build():
         if p["column"]:
             meta += ' · <a href="../columns/%s.html">%s</a>' % (
                 p["column"]["key"], html.escape(p["column"]["name"]))
-        parts = ["<article>",
-                 "<h1>%s</h1>" % html.escape(p["title"]),
-                 '<p class="meta">%s</p>' % meta]
+        parts = ["<article>"]
+        if not (p["column"] and p["column"]["key"] == "excerpt"):
+            parts.append("<h1>%s</h1>" % html.escape(p["title"]))
+        parts.append('<p class="meta">%s</p>' % meta)
         if p["video"]:
             poster = ' poster="%s%s"' % ("../", p["poster"]) if p["poster"] else ""
             parts.append('<figure class="video"><video controls preload="metadata" '
                          'playsinline src="../%s"%s></video></figure>'
                          % (p["video"], poster))
         parts.append(prefix_urls(p["body"], "../"))
+        if p["source"]:
+            parts.append('<p class="excerpt-source">—— %s</p>' % html.escape(p["source"]))
         if p["comment"]:
             parts.append('<div class="excerpt-comment">'
                          '<span class="excerpt-comment-label">评论</span>'

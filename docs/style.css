@@ -516,6 +516,13 @@ li { margin: 0.25rem 0; }
 
 .excerpt-item:hover { color: var(--c-excerpt); }
 
+.excerpt-source {
+  margin: 0.6rem 0 0;
+  text-align: right;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .excerpt-comment {
   margin-top: 1.5rem;
   padding: 1rem 1.2rem;

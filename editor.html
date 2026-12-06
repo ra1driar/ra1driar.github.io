@@ -202,6 +202,9 @@
       <label class="grow">摘要
         <input id="summary" placeholder="留空则自动取正文前 20 字">
       </label>
+      <label class="grow">来源
+        <input id="source" placeholder="《书名》作者，仅摘抄本用">
+      </label>
       <label class="grow">视频
         <input id="video" placeholder="videos/demo.mp4，可留空">
       </label>
@@ -312,6 +315,7 @@ async function openPost(file) {
   $("mood").value = p.mood || "一般";
   $("slug").value = p.slug;
   $("summary").value = p.summary;
+  $("source").value = p.source || "";
   $("video").value = p.video;
   $("pinned").checked = !!p.pinned;
   $("draft").checked = !!p.draft;
@@ -334,6 +338,7 @@ function newPost() {
   $("column").value = defaultColumn;
   $("mood").value = "一般";
   $("summary").value = "";
+  $("source").value = "";
   $("video").value = "";
   $("pinned").checked = false;
   $("draft").checked = false;
@@ -367,6 +372,7 @@ function collect() {
     column: $("column").value,
     slug: $("slug").value,
     summary: $("summary").value,
+    source: $("source").value,
     video: $("video").value,
     mood: $("mood").value,
     pinned: $("pinned").checked,
@@ -439,7 +445,7 @@ async function boot() {
   $("save").onclick = save;
   $("publish").onclick = publish;
   $("delete").onclick = remove;
-  ["title", "date", "time", "column", "summary", "video", "body", "comment",
+  ["title", "date", "time", "column", "summary", "source", "video", "body", "comment",
    "pinned", "draft", "aigc", "mood"].forEach((id) => {
     $(id).addEventListener("input", () => { dirty = true; });
     $(id).addEventListener("change", () => { dirty = true; });
