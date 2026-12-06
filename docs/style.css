@@ -533,13 +533,6 @@ li { margin: 0.25rem 0; }
   border: 1px solid color-mix(in srgb, var(--c-excerpt) 26%, var(--line));
 }
 
-.excerpt-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  color: var(--c-excerpt);
-  margin-bottom: 0.4rem;
-}
-
 .excerpt-item { display: block; }
 
 .excerpt-text {

@@ -687,8 +687,7 @@ def build():
                          '<span class="excerpt-text">%s</span>%s</div>'
                          % ("" if i == 0 else " hidden",
                             html.escape(p["quote"]).replace("\n", "<br>"), source))
-        excerpt_html = ('<section class="excerpt-spot">'
-                        '<div class="excerpt-label">摘抄本</div>%s</section>'
+        excerpt_html = ('<section class="excerpt-spot">%s</section>'
                         % "".join(items))
 
     hero_html = ('<div class="hero">%s%s</div>' % (about_html, excerpt_html)
