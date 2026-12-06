@@ -95,14 +95,14 @@ def write_post(data):
     mood = build.MOOD_LABELS[build.parse_mood(data.get("mood", ""))]
 
     lines = ["---"]
-    if title:
+    if title and not is_excerpt:
         lines.append("title: %s" % title)
     lines.append("date: %s" % day)
     lines.append("time: %s" % hhmm)
     lines.append("column: %s" % column_name)
     if is_excerpt and source:
         lines.append("source: %s" % source)
-    if mood != "一般":
+    if mood != "一般" and not is_excerpt:
         lines.append("mood: %s" % mood)
     if (data.get("video") or "").strip():
         lines.append("video: %s" % data["video"].strip())
@@ -125,8 +125,8 @@ def write_post(data):
             stem = "%s-%d" % (base, n)
             n += 1
 
-    content = "\n".join(lines) + "\n\n" + body + "\n"
-    if comment:
+    content = "\n".join(lines) + "\n" + body + "\n"
+    if comment and is_excerpt:
         content += "\n::comment::\n" + comment + "\n"
 
     path = POSTS / (stem + ".md")

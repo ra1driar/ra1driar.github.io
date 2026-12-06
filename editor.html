@@ -214,8 +214,8 @@
       <textarea id="body" placeholder="在这里写正文……"></textarea>
     </label>
 
-    <label>评论（摘抄本用，可留空）
-      <textarea id="comment" class="comment-box" placeholder="给这条摘抄写点评论"></textarea>
+    <label>评论
+      <textarea id="comment" class="comment-box" placeholder="给这条摘抄写点评论，可留空"></textarea>
     </label>
 
     <div class="actions">
@@ -259,6 +259,18 @@ async function api(path, data) {
   return res.text();
 }
 
+
+function updateMode() {
+  var isExcerpt = $("column").value === "摘抄本";
+  ["title", "mood", "video", "pinned", "draft", "aigc"].forEach(function (id) {
+    var label = $(id).closest("label");
+    if (label) label.hidden = isExcerpt;
+  });
+  ["source", "comment"].forEach(function (id) {
+    var label = $(id).closest("label");
+    if (label) label.hidden = !isExcerpt;
+  });
+}
 
 function autoSlug() {
   if (currentFile) return;
@@ -320,7 +332,8 @@ async function openPost(file) {
   $("comment").value = p.comment || "";
   $("delete").disabled = false;
   document.title = "编辑 · " + p.title;
-  status("正在编辑《" + p.title + "》");
+  updateMode();
+  status("正在编辑《" + (p.title || p.body.slice(0, 12)) + "》");
   loadList();
   doPreview();
 }
@@ -343,6 +356,7 @@ function newPost() {
   autoSlug();
   $("delete").disabled = true;
   document.title = "写文章 · ra1driar 的内心";
+  updateMode();
   status("新文章");
   loadList();
   doPreview();
@@ -444,6 +458,7 @@ async function boot() {
     $(id).addEventListener("input", () => { dirty = true; });
     $(id).addEventListener("change", () => { dirty = true; });
   });
+  $("column").addEventListener("change", updateMode);
   $("new").onclick = newPost;
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {

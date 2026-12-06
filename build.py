@@ -490,11 +490,12 @@ def post_list_html(posts, prefix="", show_column=False):
             p["column"]["key"], html.escape(p["column"]["name"]))
         folder = p["column"]["key"] if p["column"] else "posts"
         items.append(
-            '<li data-mood="%d" data-column="%s" class="theme-%s">'
+            '<li data-mood="%s" data-column="%s" class="theme-%s">'
             '<a class="post-link" href="%s%s/%s.html">'
             '<span class="post-meta">%s</span>'
             '<span class="post-title">%s</span></a></li>'
-            % (p["mood"], p["column"]["key"] if p["column"] else "essay",
+            % ("" if p["is_excerpt"] else str(p["mood"]),
+               p["column"]["key"] if p["column"] else "essay",
                p["column"]["key"] if p["column"] else "essay",
                prefix, folder, p["slug"], meta, html.escape(p["title"]))
         )
@@ -551,6 +552,7 @@ def load_posts():
             "video": meta.get("video", ""),
             "poster": meta.get("poster", ""),
             "column": column,
+            "is_excerpt": bool(column and column["key"] == "excerpt"),
             "mood": mood,
             "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
             "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
@@ -592,8 +594,9 @@ def build():
             " " + p["time"] if p["time"] else "")
         dt = p["date_str"] + ("T" + p["time"] if p["time"] else "")
         meta = '<time datetime="%s">%s</time>' % (dt, stamp)
-        label = MOOD_LABELS[p["mood"]]
-        meta += ' <span class="mood">%s%s</span>' % (mood_face(p["mood"]), label)
+        if not p["is_excerpt"]:
+            label = MOOD_LABELS[p["mood"]]
+            meta += ' <span class="mood">%s%s</span>' % (mood_face(p["mood"]), label)
         if p["draft"]:
             meta += '<span class="badge badge-draft">草稿</span>'
         if p["aigc"]:
@@ -653,9 +656,10 @@ def build():
 
     home_posts = [p for p in posts if p["pinned"]] + [p for p in posts if not p["pinned"]]
     counts = [0] * len(MOOD_LABELS)
-    for p in home_posts:
-        counts[p["mood"]] += 1
-    chart_posts = list(reversed(posts))[-20:]
+    for p in posts:
+        if not p["is_excerpt"]:
+            counts[p["mood"]] += 1
+    chart_posts = [p for p in reversed(posts) if not p["is_excerpt"]][-20:]
     accent = mood_chart(chart_posts, counts)
 
     excerpts = [p for p in posts
