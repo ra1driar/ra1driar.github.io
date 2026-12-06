@@ -226,9 +226,6 @@
       <label class="grow">来源
         <input id="source" placeholder="《书名》作者，仅摘抄本用">
       </label>
-      <label class="grow">视频
-        <input id="video" placeholder="videos/demo.mp4，可留空">
-      </label>
       <label class="check"><input type="checkbox" id="pinned"> 置顶</label>
       <label class="check"><input type="checkbox" id="draft"> 草稿</label>
       <label class="check"><input type="checkbox" id="aigc"> AIGC</label>
@@ -352,7 +349,7 @@ async function saveExcerpt() {
 
 function updateMode() {
   var isExcerpt = $("column").value === "摘抄本";
-  ["title", "mood", "video", "pinned", "draft", "aigc"].forEach(function (id) {
+  ["title", "mood", "pinned", "draft", "aigc"].forEach(function (id) {
     var label = $(id).closest("label");
     if (label) label.hidden = isExcerpt;
   });
@@ -414,7 +411,7 @@ async function openPost(file) {
   $("mood").value = p.mood || "一般";
   $("slug").value = p.slug;
   $("source").value = p.source || "";
-  $("video").value = p.video;
+
   $("pinned").checked = !!p.pinned;
   $("draft").checked = !!p.draft;
   $("aigc").checked = !!p.aigc;
@@ -437,7 +434,7 @@ function newPost() {
   $("column").value = defaultColumn;
   $("mood").value = "一般";
   $("source").value = "";
-  $("video").value = "";
+
   $("pinned").checked = false;
   $("draft").checked = false;
   $("aigc").checked = false;
@@ -471,7 +468,7 @@ function collect() {
     column: $("column").value,
     slug: $("slug").value,
     source: $("source").value,
-    video: $("video").value,
+
     mood: $("mood").value,
     pinned: $("pinned").checked,
     draft: $("draft").checked,
@@ -535,6 +532,7 @@ async function boot() {
     const o = document.createElement("option");
     o.value = c.name;
     o.textContent = c.name;
+    if (c.key === "excerpt") o.hidden = true;
     sel.appendChild(o);
   });
   $("date").value = meta.today;
@@ -543,7 +541,7 @@ async function boot() {
   $("save").onclick = save;
   $("publish").onclick = publish;
   $("delete").onclick = remove;
-  ["title", "date", "time", "column", "source", "video", "body", "comment",
+  ["title", "date", "time", "column", "source", "body", "comment",
    "pinned", "draft", "aigc", "mood"].forEach((id) => {
     $(id).addEventListener("input", () => { dirty = true; });
     $(id).addEventListener("change", () => { dirty = true; });

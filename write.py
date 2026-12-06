@@ -60,7 +60,6 @@ def read_post(path):
         "column": column,
         "mood": build.MOOD_LABELS[build.parse_mood(meta.get("mood", ""))],
         "source": meta.get("source", ""),
-        "video": meta.get("video", ""),
         "pinned": meta.get("pinned", "").lower() in ("true", "yes", "1"),
         "draft": meta.get("draft", "").lower() in ("true", "yes", "1"),
         "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
@@ -113,8 +112,6 @@ def write_post(data):
         lines.append("source: %s" % source)
     if mood != "一般" and not is_excerpt:
         lines.append("mood: %s" % mood)
-    if (data.get("video") or "").strip():
-        lines.append("video: %s" % data["video"].strip())
     if data.get("pinned"):
         lines.append("pinned: true")
     if data.get("draft"):

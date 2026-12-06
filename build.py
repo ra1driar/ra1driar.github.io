@@ -496,7 +496,11 @@ def post_list_html(posts, prefix="", show_column=False):
                 inner += ('<span class="list-source">—— %s</span>'
                           % html.escape(p["source"]))
         else:
-            inner = '<span class="post-title">%s</span>' % html.escape(p["title"])
+            plain = re.sub(r"\s+", " ", p["quote"]).strip()
+            preview = plain[:20] + ("…" if len(plain) > 20 else "")
+            inner = ('<span class="post-title">%s</span>'
+                     '<span class="post-preview">%s</span>'
+                     % (html.escape(p["title"]), html.escape(preview)))
 
         items.append(
             '<li data-mood="%s" data-column="%s" class="theme-%s">'

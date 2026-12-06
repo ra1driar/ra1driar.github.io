@@ -485,13 +485,22 @@ li { margin: 0.25rem 0; }
 .about p:last-child { margin-bottom: 0; }
 
 .excerpt-quote {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 0.98rem;
-  line-height: 1.8;
+  display: block;
+  font-size: 1.02rem;
+  line-height: 1.95;
   color: var(--fg);
+}
+
+.post-list li.theme-excerpt {
+  border-left: 3px solid var(--c-excerpt);
+  padding-left: 1.1rem;
+}
+
+.post-preview {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
 }
 
 .list-source {
