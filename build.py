@@ -489,15 +489,23 @@ def post_list_html(posts, prefix="", show_column=False):
             meta += '<span class="post-column theme-%s">%s</span>' % (
             p["column"]["key"], html.escape(p["column"]["name"]))
         folder = p["column"]["key"] if p["column"] else "posts"
+        if p["is_excerpt"]:
+            inner = ('<span class="excerpt-quote">%s</span>'
+                     % html.escape(p["quote"]).replace("\n", "<br>"))
+            if p["source"]:
+                inner += ('<span class="list-source">—— %s</span>'
+                          % html.escape(p["source"]))
+        else:
+            inner = '<span class="post-title">%s</span>' % html.escape(p["title"])
+
         items.append(
             '<li data-mood="%s" data-column="%s" class="theme-%s">'
             '<a class="post-link" href="%s%s/%s.html">'
-            '<span class="post-meta">%s</span>'
-            '<span class="post-title">%s</span></a></li>'
+            '<span class="post-meta">%s</span>%s</a></li>'
             % ("" if p["is_excerpt"] else str(p["mood"]),
                p["column"]["key"] if p["column"] else "essay",
                p["column"]["key"] if p["column"] else "essay",
-               prefix, folder, p["slug"], meta, html.escape(p["title"]))
+               prefix, folder, p["slug"], meta, inner)
         )
     return '<ul class="post-list">\n%s\n</ul>' % "\n".join(items)
 

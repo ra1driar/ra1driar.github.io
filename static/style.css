@@ -484,6 +484,24 @@ li { margin: 0.25rem 0; }
 .about p { color: var(--fg); }
 .about p:last-child { margin-bottom: 0; }
 
+.excerpt-quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--fg);
+}
+
+.list-source {
+  display: block;
+  margin-top: 0.2rem;
+  text-align: right;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .excerpt-spot {
   margin: 2.5rem 0 0;
   padding: 1.1rem 1.3rem;
