@@ -26,8 +26,8 @@
 <section class="excerpt-spot"><div class="excerpt-label">摘抄本</div><a class="excerpt-item" href="excerpt/post-0128-2.html">不单单我永远搞不懂人家是怎么想的，甚至人家也搞不懂人家是怎么想的，甚至我自己也搞不懂自己是怎么想的</a><a class="excerpt-item" href="excerpt/post-0128.html" hidden>“我常常想依赖你，也总希望能从你口中听到一些睿智的话，能给我答案。”<br>“那么有没有呢？”苍鹭问。<br>“没有，完全没有。”</a></section>
 <ul class="post-list">
 <li data-mood="2" data-column="topic-discuss" class="theme-topic-discuss"><a class="post-link" href="topic-discuss/post-0129.html"><span class="post-meta"><time datetime="2026-11-29T01:29">2026-11-29 周日 01:29</time><span class="badge badge-pin">置顶</span><span class="badge badge-draft">草稿</span><span class="post-column theme-topic-discuss">话题讨论</span></span><span class="post-title">我是谁？</span><span class="post-preview">自我评价，占坑todo</span></a></li>
-<li data-mood="" data-column="excerpt" class="theme-excerpt"><a class="post-link" href="excerpt/post-0128-2.html"><span class="post-meta"><time datetime="2026-12-07T01:28">2026-12-07 周一 01:28</time><span class="post-column theme-excerpt">摘抄本</span></span><span class="excerpt-quote">不单单我永远搞不懂人家是怎么想的，甚至人家也搞不懂人家是怎么想的，甚至我自己也搞不懂自己是怎么想的</span><span class="list-source">—— ra1driar</span></a></li>
-<li data-mood="" data-column="excerpt" class="theme-excerpt"><a class="post-link" href="excerpt/post-0128.html"><span class="post-meta"><time datetime="2026-12-07T01:28">2026-12-07 周一 01:28</time><span class="post-column theme-excerpt">摘抄本</span></span><span class="excerpt-quote">“我常常想依赖你，也总希望能从你口中听到一些睿智的话，能给我答案。”<br>“那么有没有呢？”苍鹭问。<br>“没有，完全没有。”</span><span class="list-source">—— 《蛤蟆先生去看心理医生》</span></a></li>
+<li data-mood="" data-column="excerpt" class="theme-excerpt" data-excerpt="1" style="display:none"><a class="post-link" href="excerpt/post-0128-2.html"><span class="post-meta"><time datetime="2026-12-07T01:28">2026-12-07 周一 01:28</time><span class="post-column theme-excerpt">摘抄本</span></span><span class="excerpt-quote">不单单我永远搞不懂人家是怎么想的，甚至人家也搞不懂人家是怎么想的，甚至我自己也搞不懂自己是怎么想的</span><span class="list-source">—— ra1driar</span></a></li>
+<li data-mood="" data-column="excerpt" class="theme-excerpt" data-excerpt="1" style="display:none"><a class="post-link" href="excerpt/post-0128.html"><span class="post-meta"><time datetime="2026-12-07T01:28">2026-12-07 周一 01:28</time><span class="post-column theme-excerpt">摘抄本</span></span><span class="excerpt-quote">“我常常想依赖你，也总希望能从你口中听到一些睿智的话，能给我答案。”<br>“那么有没有呢？”苍鹭问。<br>“没有，完全没有。”</span><span class="list-source">—— 《蛤蟆先生去看心理医生》</span></a></li>
 <li data-mood="3" data-column="essay" class="theme-essay"><a class="post-link" href="essay/post-1943.html"><span class="post-meta"><time datetime="2026-12-06T19:43">2026-12-06 周日 19:43</time><span class="post-column theme-essay">随笔</span></span><span class="post-title">请你们吃草莓🍓</span><span class="post-preview">这周买了草莓给起不来女士，她说好吃，开心…</span></a></li>
 <li data-mood="3" data-column="essay" class="theme-essay"><a class="post-link" href="essay/post-0005.html"><span class="post-meta"><time datetime="2026-12-01T00:05">2026-12-01 周二 00:05</time><span class="post-column theme-essay">随笔</span></span><span class="post-title">秋游</span><span class="post-preview">今天钱老师带我去崇明岛秋游，感受到了自然…</span></a></li>
 <li data-mood="2" data-column="essay" class="theme-essay"><a class="post-link" href="essay/post-2228.html"><span class="post-meta"><time datetime="2026-11-29T22:28">2026-11-29 周日 22:28</time><span class="badge badge-draft">草稿</span><span class="post-column theme-essay">随笔</span></span><span class="post-title">《挪威的森林》——xx</span><span class="post-preview">还没开始看，仍然是记个todo</span></a></li>
@@ -87,6 +87,8 @@
   var state = { column: null, moods: [] };
 
   function matches(li) {
+    var isExcerpt = li.getAttribute("data-excerpt") === "1";
+    if (isExcerpt && state.column !== "excerpt") return false;
     if (state.column && li.getAttribute("data-column") !== state.column) return false;
     if (state.moods.length &&
         state.moods.indexOf(li.getAttribute("data-mood")) === -1) return false;
@@ -97,7 +99,9 @@
     var visible = 0;
     items.forEach(function (li) {
       var show = matches(li);
-      li.style.display = show ? "" : "none";
+      li.style.display = show
+        ? (li.getAttribute("data-excerpt") === "1" ? "list-item" : "")
+        : "none";
       if (show) visible++;
     });
     columns.forEach(function (a) {
@@ -135,6 +139,8 @@
       apply();
     });
   });
+
+  apply();
 })();
 </script>
 </body>

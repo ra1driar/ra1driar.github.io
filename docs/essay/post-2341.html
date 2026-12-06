@@ -75,6 +75,8 @@
   var state = { column: null, moods: [] };
 
   function matches(li) {
+    var isExcerpt = li.getAttribute("data-excerpt") === "1";
+    if (isExcerpt && state.column !== "excerpt") return false;
     if (state.column && li.getAttribute("data-column") !== state.column) return false;
     if (state.moods.length &&
         state.moods.indexOf(li.getAttribute("data-mood")) === -1) return false;
@@ -85,7 +87,9 @@
     var visible = 0;
     items.forEach(function (li) {
       var show = matches(li);
-      li.style.display = show ? "" : "none";
+      li.style.display = show
+        ? (li.getAttribute("data-excerpt") === "1" ? "list-item" : "")
+        : "none";
       if (show) visible++;
     });
     columns.forEach(function (a) {
@@ -123,6 +127,8 @@
       apply();
     });
   });
+
+  apply();
 })();
 </script>
 </body>

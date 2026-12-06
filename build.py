@@ -503,12 +503,13 @@ def post_list_html(posts, prefix="", show_column=False):
                      % (html.escape(p["title"]), html.escape(preview)))
 
         items.append(
-            '<li data-mood="%s" data-column="%s" class="theme-%s">'
+            '<li data-mood="%s" data-column="%s" class="theme-%s"%s>'
             '<a class="post-link" href="%s%s/%s.html">'
             '<span class="post-meta">%s</span>%s</a></li>'
             % ("" if p["is_excerpt"] else str(p["mood"]),
                p["column"]["key"] if p["column"] else "essay",
                p["column"]["key"] if p["column"] else "essay",
+               ' data-excerpt="1" style="display:none"' if p["is_excerpt"] else "",
                prefix, folder, p["slug"], meta, inner)
         )
     return '<ul class="post-list">\n%s\n</ul>' % "\n".join(items)
