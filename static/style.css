@@ -540,18 +540,25 @@ li { margin: 0.25rem 0; }
   margin-bottom: 0.4rem;
 }
 
-.excerpt-item {
+.excerpt-item { display: block; }
+
+.excerpt-text {
   display: -webkit-box;
   -webkit-line-clamp: 6;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--fg);
-  text-decoration: none;
   font-size: 0.92rem;
   line-height: 1.8;
 }
 
-.excerpt-item:hover { color: var(--c-excerpt); }
+.excerpt-item .excerpt-source {
+  display: block;
+  margin-top: 0.45rem;
+  text-align: right;
+  color: var(--c-excerpt);
+  font-size: 0.78rem;
+}
 
 .excerpt-source {
   margin: 0.6rem 0 0;

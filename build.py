@@ -681,10 +681,12 @@ def build():
     if excerpts:
         items = []
         for i, p in enumerate(excerpts):
-            href = "excerpt/%s.html" % p["slug"]
-            items.append('<a class="excerpt-item" href="%s"%s>%s</a>'
-                         % (href, "" if i == 0 else " hidden",
-                            html.escape(p["quote"]).replace("\n", "<br>")))
+            source = ('<span class="excerpt-source">—— %s</span>'
+                      % html.escape(p["source"])) if p["source"] else ""
+            items.append('<div class="excerpt-item"%s>'
+                         '<span class="excerpt-text">%s</span>%s</div>'
+                         % ("" if i == 0 else " hidden",
+                            html.escape(p["quote"]).replace("\n", "<br>"), source))
         excerpt_html = ('<section class="excerpt-spot">'
                         '<div class="excerpt-label">摘抄本</div>%s</section>'
                         % "".join(items))
