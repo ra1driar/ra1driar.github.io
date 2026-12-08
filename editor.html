@@ -515,7 +515,10 @@ async function remove() {
 }
 
 async function doPreview() {
-  const html = await api("/api/preview", { body: $("body").value });
+  const html = await api("/api/preview", {
+    body: $("body").value,
+    markdown: $("markdown").checked,
+  });
   $("preview").srcdoc = html;
 }
 
@@ -571,7 +574,9 @@ async function boot() {
     }
   });
   await loadList();
-  newPost();
+  var deep = new URLSearchParams(location.search).get("file");
+  if (deep) await openPost(deep);
+  else newPost();
   refreshPending();
 }
 
