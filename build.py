@@ -441,7 +441,8 @@ def colorize(text):
     return out
 
 
-def page(body, page_title, description, root, theme="", accent=None):
+def page(body, page_title, description, root, theme="", accent=None,
+         head_extra="", body_extra=""):
     body_class = ' class="theme-%s"' % theme if theme else ""
     if accent is None:
         accent = accent_html([])
@@ -456,6 +457,8 @@ def page(body, page_title, description, root, theme="", accent=None):
             .replace("{{author}}", html.escape(AUTHOR))
             .replace("{{nav}}", nav_html(root, theme))
             .replace("{{year}}", str(datetime.now().year))
+            .replace("{{head_extra}}", head_extra)
+            .replace("{{body_extra}}", body_extra)
             .replace("{{root}}", root))
 
 
@@ -567,6 +570,7 @@ def load_posts():
             "body": rendered,
             "quote": raw_body.strip(),
             "comment": comment,
+            "markdown": md,
             "video": meta.get("video", ""),
             "poster": meta.get("poster", ""),
             "column": column,
@@ -643,9 +647,24 @@ def build():
 
         title = "%s · %s" % (p["title"], SITE_TITLE)
         theme_key = COLOR_VAR.get(p["column"]["key"], "") if p["column"] else ""
+        head_extra = ""
+        body_extra = ""
+        if p["markdown"] and "$" in p["quote"]:
+            head_extra = ('<link rel="stylesheet" href="../katex/katex.min.css">')
+            body_extra = ('<script defer src="../katex/katex.min.js"></script>'
+                          '<script defer src="../katex/contrib/auto-render.min.js"></script>'
+                          '<script>document.addEventListener("DOMContentLoaded",function(){'
+                          'var el=document.querySelector(".markdown-body");if(!el)return;'
+                          'renderMathInElement(el,{delimiters:['
+                          '{left:"$$",right:"$$",display:true},'
+                          '{left:"\\[",right:"\\]",display:true},'
+                          '{left:"$",right:"$",display:false},'
+                          '{left:"\\(",right:"\\)",display:false}],'
+                          'throwOnError:false});});</script>')
+
         page_html = page("\n".join(parts), title, SITE_DESC, "../",
                          p["column"]["key"] if p["column"] else "",
-                         accent_html([theme_key]))
+                         accent_html([theme_key]), head_extra, body_extra)
         folder = p["column"]["key"] if p["column"] else "posts"
         (OUT / folder / (p["slug"] + ".html")).write_text(page_html, encoding="utf-8")
 

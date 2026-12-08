@@ -197,13 +197,30 @@ def git_publish(title):
 
 def preview_page(data):
     body = data.get("body") or ""
+    math = bool(data.get("markdown")) and "$" in body
     if data.get("markdown"):
         fragment = '<div class="markdown-body">%s</div>' % build.render_markdown(body)
     else:
         fragment = build.render_text(body)
+
+    head = '<link rel="stylesheet" href="/style.css">'
+    extra = ""
+    if math:
+        head += '<link rel="stylesheet" href="/katex/katex.min.css">'
+        extra = ('<script defer src="/katex/katex.min.js"></script>'
+                 '<script defer src="/katex/contrib/auto-render.min.js"></script>'
+                 '<script>document.addEventListener("DOMContentLoaded",function(){'
+                 'var el=document.querySelector(".markdown-body");if(!el)return;'
+                 'renderMathInElement(el,{delimiters:['
+                 '{left:"$$",right:"$$",display:true},'
+                 '{left:"\\\\[",right:"\\\\]",display:true},'
+                 '{left:"$",right:"$",display:false},'
+                 '{left:"\\\\(",right:"\\\\)",display:false}],'
+                 'throwOnError:false});});</script>')
     return ("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
-            "<base href=\"/\"><link rel=\"stylesheet\" href=\"/style.css\"></head>"
-            "<body><main><article>%s</article></main></body></html>" % fragment)
+            "<base href=\"/\">%s</head>"
+            "<body><main><article>%s</article></main>%s</body></html>"
+            % (head, fragment, extra))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -243,6 +260,14 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         elif path == "/style.css":
             self._send(200, (ROOT / "static" / "style.css").read_bytes(), "text/css")
+        elif path.startswith("/katex/"):
+            target = (ROOT / "static" / path.lstrip("/")).resolve()
+            if target.is_file() and str(target).startswith(str(ROOT / "static")):
+                mime = {"css": "text/css", "js": "application/javascript",
+                        "woff2": "font/woff2"}.get(target.suffix.lstrip("."), "application/octet-stream")
+                self._send(200, target.read_bytes(), mime)
+            else:
+                self._send(404, "not found", "text/plain")
         elif path.startswith(("/images/", "/videos/")):
             target = (ROOT / "static" / path.lstrip("/")).resolve()
             if target.is_file() and str(target).startswith(str(ROOT / "static")):
