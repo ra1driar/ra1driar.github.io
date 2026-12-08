@@ -209,14 +209,19 @@ def preview_page(data):
         head += '<link rel="stylesheet" href="/katex/katex.min.css">'
         extra = ('<script defer src="/katex/katex.min.js"></script>'
                  '<script defer src="/katex/contrib/auto-render.min.js"></script>'
-                 '<script>document.addEventListener("DOMContentLoaded",function(){'
-                 'var el=document.querySelector(".markdown-body");if(!el)return;'
+                 '<script>(function(){function run(){'
+                 'var el=document.querySelector(".markdown-body");'
+                 'if(!el||!window.renderMathInElement)return;'
                  'renderMathInElement(el,{delimiters:['
                  '{left:"$$",right:"$$",display:true},'
                  '{left:"\\\\[",right:"\\\\]",display:true},'
                  '{left:"$",right:"$",display:false},'
                  '{left:"\\\\(",right:"\\\\)",display:false}],'
-                 'throwOnError:false});});</script>')
+                 'throwOnError:false});}'
+                 'if(document.readyState==="loading")'
+                 'document.addEventListener("DOMContentLoaded",run);'
+                 'else run();'
+                 'window.addEventListener("load",run);})();</script>')
     return ("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
             "<base href=\"/\">%s</head>"
             "<body><main><article>%s</article></main>%s</body></html>"

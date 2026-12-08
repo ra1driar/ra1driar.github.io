@@ -653,14 +653,19 @@ def build():
             head_extra = ('<link rel="stylesheet" href="../katex/katex.min.css">')
             body_extra = ('<script defer src="../katex/katex.min.js"></script>'
                           '<script defer src="../katex/contrib/auto-render.min.js"></script>'
-                          '<script>document.addEventListener("DOMContentLoaded",function(){'
-                          'var el=document.querySelector(".markdown-body");if(!el)return;'
+                          '<script>(function(){function run(){'
+                          'var el=document.querySelector(".markdown-body");'
+                          'if(!el||!window.renderMathInElement)return;'
                           'renderMathInElement(el,{delimiters:['
                           '{left:"$$",right:"$$",display:true},'
                           '{left:"\\[",right:"\\]",display:true},'
                           '{left:"$",right:"$",display:false},'
                           '{left:"\\(",right:"\\)",display:false}],'
-                          'throwOnError:false});});</script>')
+                          'throwOnError:false});}'
+                          'if(document.readyState==="loading")'
+                          'document.addEventListener("DOMContentLoaded",run);'
+                          'else run();'
+                          'window.addEventListener("load",run);})();</script>')
 
         page_html = page("\n".join(parts), title, SITE_DESC, "../",
                          p["column"]["key"] if p["column"] else "",
