@@ -229,6 +229,7 @@
       <label class="check"><input type="checkbox" id="pinned"> 置顶</label>
       <label class="check"><input type="checkbox" id="draft"> 草稿</label>
       <label class="check"><input type="checkbox" id="aigc"> AIGC</label>
+      <label class="check"><input type="checkbox" id="markdown"> Markdown</label>
     </div>
 
     <label>正文
@@ -349,7 +350,7 @@ async function saveExcerpt() {
 
 function updateMode() {
   var isExcerpt = $("column").value === "摘抄本";
-  ["title", "mood", "pinned", "draft", "aigc"].forEach(function (id) {
+  ["title", "mood", "pinned", "draft", "aigc", "markdown"].forEach(function (id) {
     var label = $(id).closest("label");
     if (label) label.hidden = isExcerpt;
   });
@@ -415,6 +416,7 @@ async function openPost(file) {
   $("pinned").checked = !!p.pinned;
   $("draft").checked = !!p.draft;
   $("aigc").checked = !!p.aigc;
+  $("markdown").checked = !!p.markdown;
   $("body").value = p.body;
   $("comment").value = p.comment || "";
   $("delete").disabled = false;
@@ -438,6 +440,7 @@ function newPost() {
   $("pinned").checked = false;
   $("draft").checked = false;
   $("aigc").checked = false;
+  $("markdown").checked = false;
   $("body").value = "";
   $("comment").value = "";
   autoSlug();
@@ -473,6 +476,7 @@ function collect() {
     pinned: $("pinned").checked,
     draft: $("draft").checked,
     aigc: $("aigc").checked,
+    markdown: $("markdown").checked,
     body: $("body").value,
     comment: $("comment").value,
   };
@@ -542,9 +546,12 @@ async function boot() {
   $("publish").onclick = publish;
   $("delete").onclick = remove;
   ["title", "date", "time", "column", "source", "body", "comment",
-   "pinned", "draft", "aigc", "mood"].forEach((id) => {
+   "pinned", "draft", "aigc", "mood", "markdown"].forEach((id) => {
     $(id).addEventListener("input", () => { dirty = true; });
-    $(id).addEventListener("change", () => { dirty = true; });
+    $(id).addEventListener("change", () => {
+      dirty = true;
+      if (id === "markdown") schedulePreview();
+    });
   });
   $("column").addEventListener("change", updateMode);
   $("new").onclick = newPost;

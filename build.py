@@ -540,7 +540,11 @@ def load_posts():
             raw_body, comment = raw_body.split("\n::comment::\n", 1)
             comment = comment.strip()
 
-        rendered = render_text(raw_body)
+        md = meta.get("markdown", "").lower() in ("true", "yes", "1")
+        if md:
+            rendered = '<div class="markdown-body">%s</div>' % render_markdown(raw_body)
+        else:
+            rendered = render_text(raw_body)
         column = find_column(meta.get("column", "")) or default_column()
         if meta.get("column") and not column:
             print("警告：%s 的 column「%s」不在 columns.ini 里，按未分类处理"

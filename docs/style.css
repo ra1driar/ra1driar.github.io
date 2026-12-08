@@ -298,8 +298,8 @@ h4, h5, h6 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
 
 p { margin: 0 0 1.1rem; }
 
-.plaintext {
-  white-space: pre-wrap;
+.plaintext,
+.markdown-body {
   word-break: break-word;
   font-size: 1.03rem;
   letter-spacing: 0.01em;
@@ -311,6 +311,11 @@ p { margin: 0 0 1.1rem; }
   box-shadow: 0 1px 1px var(--shadow),
               0 22px 44px -30px color-mix(in srgb, var(--theme) 55%, transparent);
 }
+
+.plaintext { white-space: pre-wrap; }
+
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body > :last-child { margin-bottom: 0; }
 
 .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
 .meta a { color: var(--theme); }
@@ -610,7 +615,7 @@ li { margin: 0.25rem 0; }
 @media (max-width: 600px) {
   body { font-size: 16px; }
   h1 { font-size: 1.5rem; }
-  .plaintext { padding: 1.4rem 1.25rem; border-radius: 10px; font-size: 1rem; }
+  .plaintext, .markdown-body { padding: 1.4rem 1.25rem; border-radius: 10px; font-size: 1rem; }
   .mood-chart-area { margin-right: 0; }
   .mood-chart { height: 84px; }
   .mood-stats {

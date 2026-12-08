@@ -65,6 +65,7 @@ def read_post(path):
         "aigc": meta.get("aigc", "").lower() in ("true", "yes", "1"),
         "body": body.strip("\n"),
         "comment": comment,
+        "markdown": meta.get("markdown", "").lower() in ("true", "yes", "1"),
     }
 
 
@@ -124,6 +125,8 @@ def write_post(data):
         lines.append("draft: true")
     if data.get("aigc"):
         lines.append("aigc: true")
+    if data.get("markdown") and not is_excerpt:
+        lines.append("markdown: true")
     lines.append("---")
     lines.append("")
 
@@ -192,8 +195,12 @@ def git_publish(title):
     return ok, "\n".join(x for x in logs if x)
 
 
-def preview_page(body):
-    fragment = build.render_text(body or "")
+def preview_page(data):
+    body = data.get("body") or ""
+    if data.get("markdown"):
+        fragment = '<div class="markdown-body">%s</div>' % build.render_markdown(body)
+    else:
+        fragment = build.render_text(body)
     return ("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
             "<base href=\"/\"><link rel=\"stylesheet\" href=\"/style.css\"></head>"
             "<body><main><article>%s</article></main></body></html>" % fragment)
@@ -280,7 +287,7 @@ class Handler(BaseHTTPRequestHandler):
                 ok, log = run_build()
                 self._json({"file": stem, "ok": ok, "log": log})
             elif path == "/api/preview":
-                self._send(200, preview_page(data.get("body", "")), "text/html")
+                self._send(200, preview_page(data), "text/html")
             elif path == "/api/publish":
                 stem = write_post(data)
                 ok_build, log_build = run_build()
