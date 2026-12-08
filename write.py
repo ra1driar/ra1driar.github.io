@@ -69,7 +69,13 @@ def read_post(path):
 
 
 def list_posts():
-    items = [read_post(p) for p in POSTS.glob("*.md")]
+    items = []
+    for path in POSTS.glob("*.md"):
+        post = read_post(path)
+        column = build.find_column(post["column"])
+        if column and column["key"] == "excerpt":
+            continue
+        items.append(post)
     items.sort(key=lambda x: (x["date"], x["time"].rjust(5, "0"), x["title"]),
                reverse=True)
     return items
