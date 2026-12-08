@@ -699,9 +699,10 @@ def build():
     home_posts = [p for p in posts if p["pinned"]] + [p for p in posts if not p["pinned"]]
     counts = [0] * len(MOOD_LABELS)
     for p in posts:
-        if not p["is_excerpt"]:
+        if not p["is_excerpt"] and not p["draft"]:
             counts[p["mood"]] += 1
-    chart_posts = [p for p in reversed(posts) if not p["is_excerpt"]][-20:]
+    chart_posts = [p for p in reversed(posts)
+                   if not p["is_excerpt"] and not p["draft"]][-20:]
     accent = mood_chart(chart_posts, counts)
 
     excerpts = [p for p in posts
