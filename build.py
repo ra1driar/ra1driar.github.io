@@ -126,7 +126,8 @@ def inline(text):
                   lambda m: '<a href="%s">%s</a>' % (m.group(1), m.group(1)), text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\w)__([^_]+)__(?!\w)", r"<strong>\1</strong>", text)
-    text = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", text)
+    text = re.sub(r"(?<!\*)\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)",
+                  r"<em>\1</em>", text)
     text = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", text)
     text = re.sub("\x00([0-9]+)\x00",
                   lambda m: "<code>%s</code>" % codes[int(m.group(1))], text)
