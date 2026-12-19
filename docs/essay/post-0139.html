@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17181a" media="(prefers-color-scheme: dark)">
+<title>我是在家吃草莓睡大软床的小孩 · ra1driar 的内心</title>
+<meta name="description" content="一些文章和视频。">
+<link rel="stylesheet" href="../style.css">
+
+<link rel="alternate" type="application/rss+xml" title="ra1driar 的内心" href="../feed.xml">
+</head>
+<body class="theme-essay">
+<header class="site-header">
+  <a class="site-title" href="../index.html">ra1driar 的内心</a>
+  <nav class="site-nav"><a class="theme-essay active" href="../columns/essay.html">随笔<span class="nav-count">9</span></a><a class="theme-reading" href="../columns/reading.html">读后感<span class="nav-count">2</span></a><a class="theme-topic-discuss" href="../columns/topic-discuss.html">话题讨论<span class="nav-count">2</span></a><a class="theme-excerpt" href="../columns/excerpt.html">摘抄本<span class="nav-count">2</span></a></nav>
+</header>
+<div class="top-band"><span class="site-accent"><i style="background: var(--c-essay)"></i></span></div>
+<main>
+<article>
+<h1>我是在家吃草莓睡大软床的小孩</h1>
+<p class="meta"><time datetime="2026-12-20T01:39">2026-12-20 周日 01:39</time> <span class="mood"><svg class="mood-face" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M8 13.6c1.3 2.1 6.7 2.1 8 0"/></svg>开心</span> · <a href="../columns/essay.html">随笔</a></p>
+<div class="plaintext">    这周回家了，但是周中其实发生了更多事情。
+    这是我第一次，在工作上感觉如此吃力，真的好奇怪，那个傻逼筛选项，为什么会折磨所有人，从我的视角看，压根就没什么 bug，而且电话沟通了无数次，花了无数个小时；现在又临时看了一眼，原来是陷入上上去之后验收 -&gt; 发现问题 -&gt; 想办法 -&gt; 开发的循环，他奶奶的，那历史问题关这个需求什么事，需求的验收标准不是 prd 实现没有，是整体有没有问题。烦人，我这么棒都搞成这样，真是无语子😅，想想就生气。
+    关门开窗，这周和起不来女士稍微多聊了一点，耶！感觉情感在她身上寄托住了，有幸福的泡泡冒出来，但是心态上又有点转向贪婪，想再多多地，多多的，多多得了解她，I never know anybody till I know you~~~~~~~
+    稍微有点焦虑的是，人生的课题停滞得有点太久了，果然没有周会没到排期就没有进展，好在现在是意识到了，也有了一些方向和计划，期待实现，且将新火试新茶！</div>
+</article>
+</main>
+<footer class="site-footer">
+  <img class="site-mark" src="../images/dsh.png" alt="DeepSeek Harness" width="26" height="26">
+</footer>
+<script>
+(function () {
+  var plot = document.querySelector(".mood-plot");
+  var dots = document.querySelectorAll(".mood-dot");
+  if (plot && dots.length) {
+    var tip = document.createElement("div");
+    tip.className = "mood-tip";
+    tip.hidden = true;
+    plot.appendChild(tip);
+
+    function show(dot) {
+      tip.textContent = dot.getAttribute("data-title");
+      tip.hidden = false;
+      tip.style.left = dot.offsetLeft + "px";
+      tip.style.top = (dot.offsetTop - 10) + "px";
+    }
+
+    function hide() { tip.hidden = true; }
+
+    dots.forEach(function (dot) {
+      dot.addEventListener("pointerenter", function () { show(dot); });
+      dot.addEventListener("focus", function () { show(dot); });
+      dot.addEventListener("pointerleave", hide);
+      dot.addEventListener("blur", hide);
+    });
+    window.addEventListener("scroll", hide, { passive: true });
+  }
+
+  var excerpts = document.querySelectorAll(".excerpt-item");
+  if (excerpts.length > 1) {
+    excerpts.forEach(function (el) { el.hidden = true; });
+    excerpts[Math.floor(Math.random() * excerpts.length)].hidden = false;
+  }
+
+  var stats = document.querySelectorAll(".mood-stat");
+  if (!stats.length) return;
+  var items = document.querySelectorAll(".post-list li[data-mood]");
+  var empty = document.querySelector(".mood-empty");
+  var columns = document.querySelectorAll(".site-nav a[class*='theme-']");
+  var state = { column: null, moods: [] };
+
+  function matches(li) {
+    var isExcerpt = li.getAttribute("data-excerpt") === "1";
+    if (isExcerpt && state.column !== "excerpt") return false;
+    if (state.column && li.getAttribute("data-column") !== state.column) return false;
+    if (state.moods.length &&
+        state.moods.indexOf(li.getAttribute("data-mood")) === -1) return false;
+    return true;
+  }
+
+  function apply() {
+    var visible = 0;
+    items.forEach(function (li) {
+      var show = matches(li);
+      li.style.display = show
+        ? (li.getAttribute("data-excerpt") === "1" ? "list-item" : "")
+        : "none";
+      if (show) visible++;
+    });
+    columns.forEach(function (a) {
+      var on = !!state.column && a.classList.contains("theme-" + state.column);
+      a.classList.toggle("active", on);
+    });
+    stats.forEach(function (b) {
+      var on = state.moods.indexOf(b.getAttribute("data-mood")) !== -1;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  columns.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var key = "";
+      a.classList.forEach(function (c) {
+        if (c.indexOf("theme-") === 0) key = c.slice(6);
+      });
+      if (!key) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      state.column = state.column === key ? null : key;
+      apply();
+    });
+  });
+
+  stats.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var level = b.getAttribute("data-mood");
+      var i = state.moods.indexOf(level);
+      if (i === -1) state.moods.push(level);
+      else state.moods.splice(i, 1);
+      apply();
+    });
+  });
+
+  apply();
+})();
+</script>
+
+</body>
+</html>
